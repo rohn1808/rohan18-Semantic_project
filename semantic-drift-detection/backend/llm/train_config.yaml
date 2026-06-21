@@ -1,0 +1,72 @@
+# LoRA Fine-Tuning Configuration
+# Approach C: Fine-tuned LLM for semantic drift detection
+# Heriot-Watt University — MSc AI Dissertation
+
+model:
+  name: "mistralai/Mistral-7B-Instruct-v0.2"
+  # Alternative: "meta-llama/Meta-Llama-3-8B-Instruct"
+  revision: "main"
+  trust_remote_code: false
+  chat_template: "mistral"   # mistral | llama3
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"          # NormalFloat4 — best quality for QLoRA
+  bnb_4bit_compute_dtype: "bfloat16"  # compute in bf16, store in 4bit
+  bnb_4bit_use_double_quant: true     # nested quantisation for extra memory saving
+
+lora:
+  r: 16                       # rank — controls adapter expressiveness
+  lora_alpha: 32              # scaling factor (alpha/r = 2.0)
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules:             # modules to adapt
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+dataset:
+  train_path: "./synthetic_dataset/train.jsonl"
+  eval_path:  "./synthetic_dataset/eval.jsonl"
+  test_path:  "./synthetic_dataset/test.jsonl"
+  max_seq_length: 2048
+  packing: false              # disable packing for variable-length drift scenarios
+
+training:
+  output_dir: "./models/lora_adapter"
+  logging_dir: "./models/logs"
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4    # effective batch = 4 * 4 = 16
+  gradient_checkpointing: true
+  learning_rate: 2.0e-4
+  weight_decay: 0.001
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.05
+  optim: "paged_adamw_32bit"        # memory-efficient optimiser for QLoRA
+  fp16: false
+  bf16: true                        # use bf16 on Ampere+ GPUs
+  max_grad_norm: 0.3
+  eval_strategy: "steps"
+  eval_steps: 100
+  save_strategy: "steps"
+  save_steps: 100
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_f1"
+  greater_is_better: true
+  report_to: "none"                 # set to "wandb" for experiment tracking
+  seed: 42
+  dataloader_num_workers: 0
+
+inference:
+  max_new_tokens: 512
+  temperature: 0.1
+  do_sample: true
+  repetition_penalty: 1.1
