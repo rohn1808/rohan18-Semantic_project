@@ -7,6 +7,11 @@ from backend.drift_detection.models import (
     Severity,
     TerraformDriftEvent,
 )
+from backend.drift_detection.rule_engine import (
+    RuleEngine,
+    RuleRegistry,
+    RuleResult,
+)
 from backend.drift_detection.terraform_parser import (
     DriftExtractor,
     TFConfigParser,
@@ -24,4 +29,7 @@ __all__ = [
     "TFStateParser",
     "TFPlanParser",
     "DriftExtractor",
+    "RuleEngine",
+    "RuleRegistry",
+    "RuleResult",
 ]
