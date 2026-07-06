@@ -1,0 +1,13 @@
+{
+  "train_v1": 2766,
+  "train_v2": 8559,
+  "critical_upweight": 4,
+  "style_variants_per_example": 2,
+  "train_severity": {
+    "Medium": 3669,
+    "Critical": 348,
+    "High": 1296,
+    "Low": 3246
+  },
+  "leak_train_vs_evaltest_prompts": 0
+}

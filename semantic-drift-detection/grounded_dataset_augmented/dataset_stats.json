@@ -1,0 +1,33 @@
+{
+  "total": 3128,
+  "by_split": {
+    "train": 2766,
+    "eval": 206,
+    "test": 156
+  },
+  "by_severity": {
+    "Medium": 1403,
+    "Critical": 32,
+    "High": 469,
+    "Low": 1224
+  },
+  "by_direction": {
+    "introduce": 2755,
+    "benign": 172,
+    "remediate": 201
+  },
+  "distinct_policies": 330,
+  "risk_score_buckets": {
+    "0": 553,
+    "1": 173,
+    "2": 182,
+    "3": 304,
+    "4": 238,
+    "5": 819,
+    "6": 369,
+    "7": 417,
+    "8": 65,
+    "9": 8
+  },
+  "leakage_train_test_shared_configs": 0
+}
