@@ -1,58 +1,47 @@
-# ── Web Framework ─────────────────────────────────────────────────────────────
-fastapi==0.111.0
-uvicorn[standard]==0.29.0
-pydantic==2.7.1
-pydantic-settings==2.2.1
-python-multipart==0.0.9
+# Runtime dependencies — local inference, API, evaluation, dataset building.
+# Model TRAINING runs on Colab (see docs/FINETUNING.md) and does not need the
+# heavy GPU libraries locally; those live in requirements-train.txt.
 
-# ── Database ───────────────────────────────────────────────────────────────────
-aiosqlite==0.20.0
-asyncpg==0.29.0
-sqlalchemy==2.0.30
+# ── Web Framework ─────────────────────────────────────────────────────────────
+fastapi>=0.111
+uvicorn[standard]>=0.29
+pydantic>=2.7
+pydantic-settings>=2.2
+python-multipart>=0.0.9
 
 # ── IaC Parsing ───────────────────────────────────────────────────────────────
-python-hcl2==4.3.2
+python-hcl2>=4.3
 
-# ── AI / ML ───────────────────────────────────────────────────────────────────
-torch==2.3.0
-transformers==4.41.0
-peft==0.11.1
-bitsandbytes==0.43.1
-accelerate==0.30.1
-datasets==2.19.1
-trl==0.8.6
-sentence-transformers==3.0.0
-scikit-learn==1.4.2
-numpy==1.26.4
-pandas==2.2.2
+# ── Data / Metrics ────────────────────────────────────────────────────────────
+scikit-learn>=1.4
+numpy>=1.26
 
-# ── Evaluation & Visualisation ────────────────────────────────────────────────
-matplotlib==3.9.0
-seaborn==0.13.2
-plotly==5.22.0
+# ── Evaluation & Figures ──────────────────────────────────────────────────────
+matplotlib>=3.9
+openpyxl>=3.1
+
+# ── Config & Serialisation ────────────────────────────────────────────────────
+pyyaml>=6.0
+python-dotenv>=1.0
 
 # ── Logging & Observability ───────────────────────────────────────────────────
-structlog==24.1.0
-
-# ── Docker SDK (sandbox) ──────────────────────────────────────────────────────
-docker==7.1.0
+structlog>=24.1
+tenacity>=8.3
 
 # ── HTTP Client ───────────────────────────────────────────────────────────────
-httpx==0.27.0
+httpx>=0.27
 
 # ── Utilities ─────────────────────────────────────────────────────────────────
-python-dotenv==1.0.1
-tenacity==8.3.0
-tqdm==4.66.4
-rich==13.7.1
-click==8.1.7
+tqdm>=4.66
+rich>=13.7
+click>=8.1
 
 # ── Testing ───────────────────────────────────────────────────────────────────
-pytest==8.2.0
-pytest-asyncio==0.23.6
-pytest-cov==5.0.0
+pytest>=8.2
+pytest-asyncio>=0.23
+pytest-cov>=5.0
 
 # ── Dev / Lint ────────────────────────────────────────────────────────────────
-ruff==0.4.4
-mypy==1.10.0
-black==24.4.2
+ruff>=0.4
+black>=24.4
+mypy>=1.10

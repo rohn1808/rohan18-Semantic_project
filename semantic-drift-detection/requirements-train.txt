@@ -1,0 +1,14 @@
+# Training-side dependencies (GPU) — used on Google Colab, NOT locally.
+#
+# The Colab notebook (notebooks/02_qwen_coder_finetune_colab.ipynb) installs
+# `unsloth`, which pins mutually-compatible versions of all of these. This file
+# exists for reference / for reproducing training on a self-managed GPU box.
+
+unsloth
+torch
+transformers
+peft
+bitsandbytes
+accelerate
+datasets
+trl

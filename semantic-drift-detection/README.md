@@ -6,188 +6,196 @@
 
 ---
 
-## Overview
+## What this is
 
-This project introduces an intelligent hybrid drift detection framework for Terraform IaC systems that combines traditional rule-based detection with semantic reasoning powered by Large Language Models (LLMs).
+A working, locally-runnable framework that detects **semantic configuration drift** in
+Terraform IaC and assesses it with a **fine-tuned LLM**. Deployed cloud resources diverge
+from their declared configuration (console edits, scaling events, misconfigurations);
+traditional drift tools compare structure only — they cannot judge *how dangerous* a
+change is. This system adds that judgement:
 
-Infrastructure-as-Code systems suffer from **configuration drift** — deployed infrastructure diverging from declared Terraform config due to manual cloud console changes, auto-scaling modifications, security policy changes, and team collaboration conflicts. Traditional tools perform only structural/syntax-level comparison and cannot understand semantic meaning, assess severity intelligently, or generate safe remediation patches.
+- **Severity classification** (Critical / High / Medium / Low) **+ a 0–10 risk score**
+- **Grounded reasoning** — the model cites the governing security policy and CWE
+- **Remediation patch generation**, checked by **real `terraform validate`**
+- Runs **entirely locally**: the fine-tuned 3B model is served by Ollama (~2 GB, CPU/Metal)
 
-This system bridges that gap by introducing LLM-based semantic intelligence into the drift detection pipeline.
-
----
-
-## Research Contribution
-
-Three approaches are evaluated and compared:
-
-| Approach | Method | Description |
-|----------|--------|-------------|
-| A | Rule-Based | Deterministic heuristics (baseline) |
-| B | Zero-Shot LLM | Direct prompting without examples |
-| C | Fine-Tuned LLM | LoRA adapter trained on drift dataset |
-
-**Research targets:** F1 > 0.87 · 30–40% false positive reduction vs baseline
+The model is **Qwen2.5-Coder-3B-Instruct**, LoRA fine-tuned on a purpose-built, grounded
+drift dataset and quantised to Q4_K_M GGUF.
 
 ---
 
-## System Architecture
+## Research design & measured results
+
+Three approaches are compared on the **same held-out test set** — 156 drift cases whose
+governing policies were **never seen in training** (leakage-free, policy-disjoint split):
+
+| Approach | Method | Macro-F1 | Accuracy | Risk MAE (0–10) |
+|---|---|:--:|:--:|:--:|
+| A | Rule-based baseline (19 rules) | 0.178 | 0.391 | — |
+| B | Zero-shot LLM (base Qwen2.5-Coder-3B) | 0.308 | 0.487 | 2.10 |
+| **C** | **Fine-tuned LLM (this work)** | **0.347** | **0.500** | **1.89** |
+
+Key findings:
+
+- **Rules don't generalise:** the rule baseline *fired on only 7.1%* of unseen-policy
+  cases (per-class F1: Critical 0.00, Medium 0.00) — fixed rule vocabularies cannot cover
+  the policy space.
+- **LLM reasoning beats rules** (B vs A: +73% macro-F1) and **fine-tuning beats
+  zero-shot** (C vs B: +13% macro-F1, −10% risk error). The zero-shot model over-predicts
+  "Medium"; fine-tuning teaches genuine severity discrimination (High F1 0.15 → 0.50).
+- **Quantisation is free:** the local Q4 model reproduces the full-precision training
+  result (0.347 vs 0.344 macro-F1).
+
+Figures, per-class breakdowns, worked examples, and the full-pipeline demo transcript are
+in `backend/evaluation/results/`.
+
+### Honest limitations
+
+- Absolute accuracy is modest (~50%); the contribution is the **grounded methodology,
+  leakage-free evaluation, and measured improvement over baselines**, not a SOTA score.
+- **Critical** severity is under-represented (n=2 in test) and effectively unmeasurable.
+- The model **under-calls severity out-of-distribution**: on hand-written configs whose
+  formatting differs from the training corpus it tends to answer "compliant/Low".
+  A style-diversified, Critical-upweighted training set targeting exactly this is built
+  and committed (`grounded_dataset_v2/`, 8,559 examples) but not yet trained.
+- Reasoning text from the 3B model can be repetitive; severity/risk/policy fields are the
+  reliable outputs.
+
+---
+
+## How the labels stay honest (grounding)
+
+Severity labels are **not** hand-authored. A grounding knowledge base is built from three
+independent, industry-standard IaC scanners:
+
+| Source | Contribution |
+|---|---|
+| **KICS** (Checkmarx) | 340 AWS Terraform policies: severity, 0–10 risk score, CWE, and labelled violating/compliant `.tf` fixtures — the label authority |
+| **Checkov** (Prisma) | 366 policy definitions: resource coverage + rationale |
+| **tfsec / Trivy** (Aqua) | 175 checks: severity cross-reference + remediation text |
+
+Dataset construction (`backend/datasets/`):
+- **Policy-anchored examples** from KICS fixture pairs + **2,327 real-world violations**
+  mined by scanning a 252-repository AWS Terraform corpus (26k `.tf` files; index in
+  `aws_terraform_repositories.xlsx`, corpus itself not committed — reproducible via the
+  spreadsheet's clone URLs).
+- **Both drift directions** are taught: introducing a violation inherits the policy's
+  severity; remediating or cosmetic changes are labelled safe.
+- **Leakage-free splits by policy family** — verified zero shared policies *and* zero
+  shared config text between train and eval/test.
+
+---
+
+## Architecture (as built)
 
 ```
-Terraform Configurations (.tf files + state)
-        ↓
-State Acquisition Layer        [parse .tf, state, plan output]
-        ↓
-Rule-Based Drift Detector      [baseline: heuristics + static rules]
-        ↓
-LLM Reasoning Engine           [zero-shot → few-shot → fine-tuned]
-        ↓
-Severity Classification        [Critical / High / Medium / Low]
-        ↓
-Patch Generation Engine        [Terraform HCL remediation]
-        ↓
-Terraform Validation Sandbox   [validate + plan in Docker]
-        ↓
-Evaluation Framework           [metrics, charts, benchmarks]
-        ↓
-Web Dashboard                  [React/Next.js cyberpunk UI]
+Terraform configs / state / plan
+        │
+        ├── TF Parser                 backend/drift_detection/terraform_parser.py
+        │
+        ├── A · Rule Engine           backend/drift_detection/rule_engine.py   (baseline)
+        │
+        ├── B/C · GroundedAnalyzer    backend/llm/grounded_analyzer.py
+        │        └── Ollama ▸ semantic-drift (fine-tuned Qwen2.5-Coder-3B, Q4 GGUF)
+        │            → severity · risk 0–10 · reasoning · policy id · CWE
+        │
+        ├── Patch Generator           backend/remediation/patch_generator.py
+        │
+        ├── Terraform Sandbox         backend/validation/sandbox.py  (real `terraform validate`)
+        │
+        ├── Evaluation Framework      backend/evaluation/  (A/B/C benchmark, plots, examples)
+        │
+        └── FastAPI                   backend/api/  →  /docs · /health · /api/v1/*
 ```
 
 ---
 
-## Tech Stack
+## Quickstart (run it locally)
 
-| Layer | Technology |
-|-------|-----------|
-| Backend API | Python 3.11 · FastAPI · Pydantic v2 |
-| AI/ML | HuggingFace Transformers · PEFT/LoRA · QLoRA · Sentence Transformers |
-| Base Model | Llama-3-8B-Instruct or Mistral-7B-Instruct |
-| IaC Parsing | python-hcl2 · Terraform CLI |
-| Frontend | Next.js 14 · React · Tailwind CSS · Recharts |
-| Database | SQLite (dev) · PostgreSQL (prod) |
-| DevOps | Docker · Docker Compose · GitHub Actions |
+Prerequisites: Python 3.11+, [Ollama](https://ollama.com). Optional: Terraform CLI
+(`brew install hashicorp/tap/terraform`) for the validation stage; KICS
+(`brew install kics`) to rebuild datasets from scratch.
+
+```bash
+# 1 · Install runtime dependencies
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2 · Get the fine-tuned model into Ollama
+#     Train it yourself (free Colab T4, ~1 h): docs/FINETUNING.md
+#     then place the exported GGUF at deploy/ollama/semantic-drift-q4.gguf
+cd deploy/ollama && ollama create semantic-drift -f Modelfile && cd ../..
+
+# 3 · Start the API (uses the Ollama model by default: llm_backend=ollama)
+uvicorn backend.api.main:app --port 8000
+#     → http://localhost:8000/docs   (Swagger)   ·   /health
+
+# 4 · End-to-end demo: detect → analyse → remediate → terraform validate
+python demo_pipeline.py                      # built-in example
+python demo_pipeline.py --test-id gd_00416   # real unseen-policy test case
+```
+
+### Reproduce the evaluation
+
+```bash
+python -m backend.evaluation.ollama_eval --model semantic-drift \
+    --dataset grounded_dataset_augmented/test.chat.jsonl          # Approach C
+python -m backend.evaluation.ollama_eval --model qwen2.5-coder:3b \
+    --approach zero_shot --dataset grounded_dataset_augmented/test.chat.jsonl   # B
+python -m backend.evaluation.approach_a                           # A + merge table
+python -m backend.evaluation.plots                                # figures
+python -m backend.evaluation.report_examples --model semantic-drift \
+    --dataset grounded_dataset_augmented/test.jsonl --n 10        # worked examples
+```
+
+### Rebuild the datasets (optional)
+
+```bash
+# clone the three scanner repos into ../datasource/policy_sources (kics/checkov/trivy-checks)
+python -m backend.grounding.build_kb                 # label-authority KB
+python -m backend.datasets.grounded_builder          # fixture-based dataset
+kics scan -p ../datasource --exclude-paths ../datasource/policy_sources \
+     -t Terraform --report-formats json -o ../datasource/kics_scan --output-name results
+python -m backend.datasets.corpus_augment --scan ../datasource/kics_scan/results.json
+python -m backend.datasets.v2_builder                # style-augmented v2 (not yet trained)
+```
 
 ---
 
-## Project Structure
+## Repository layout
 
 ```
 semantic-drift-detection/
 ├── backend/
-│   ├── api/                   # FastAPI routes and schemas
-│   ├── llm/                   # LLM engine, prompts, fine-tuning
-│   ├── drift_detection/       # Rule-based + semantic detectors
-│   ├── remediation/           # Patch generator
-│   ├── validation/            # Terraform sandbox
-│   ├── datasets/              # Synthetic dataset generator
-│   ├── evaluation/            # Metrics, benchmarks, charts
-│   └── utils/                 # Logging, config, helpers
-├── frontend/                  # Next.js dashboard (cyberpunk UI)
-├── terraform_examples/        # Sample .tf files for testing
-├── synthetic_dataset/         # Generated JSONL drift scenarios
-├── notebooks/                 # Research Jupyter notebooks
-├── docker/                    # Dockerfiles per service
-├── docs/                      # Architecture diagrams, API docs
-└── tests/                     # Unit + integration tests
+│   ├── api/                    # FastAPI app (detect / analyse / remediate / validate)
+│   ├── drift_detection/        # TF parser + rule engine (Approach A)
+│   ├── grounding/              # KICS/Checkov/tfsec label-authority KB builder
+│   ├── datasets/               # grounded dataset builders (fixtures, corpus scan, v2)
+│   ├── llm/                    # GroundedAnalyzer (Ollama) + legacy HF engine + prompts
+│   ├── remediation/            # HCL patch generator (template + LLM strategies)
+│   ├── validation/             # Terraform sandbox (real terraform validate)
+│   ├── evaluation/             # A/B/C benchmark, metrics, plots, worked examples
+│   └── utils/                  # config, logging
+├── grounded_dataset/           # v0: fixture-only dataset (801 examples)
+├── grounded_dataset_augmented/ # v1: + real-world corpus scan (3,128) — model trained on this
+├── grounded_dataset_v2/        # v2: style-augmented, Critical-upweighted (8,559) — future work
+├── deploy/ollama/              # Modelfile (GGUF goes here; not committed — 1.9 GB)
+├── notebooks/                  # Colab fine-tuning notebook (Unsloth QLoRA)
+├── docs/                       # FINETUNING.md, architecture notes
+├── tests/                      # 516 tests (LLM/terraform mocked; no GPU needed)
+└── demo_pipeline.py            # 4-stage end-to-end demo
 ```
+
+Not implemented: web dashboard (API + Swagger UI serve as the interface); Docker-based
+sandbox isolation (validation runs via the local Terraform CLI).
 
 ---
 
-## Quick Start
-
-### Prerequisites
-
-- Python 3.11+
-- Node.js 20+
-- Docker + Docker Compose
-- Terraform CLI ≥ 1.5
-- GPU recommended for fine-tuning (CUDA 11.8+)
-
-### 1. Clone and configure
+## Testing
 
 ```bash
-git clone https://github.com/RohanGupta1808/rohan18-Semantic_project.git
-cd rohan18-Semantic_project/semantic-drift-detection
-cp .env.example .env
-# Edit .env with your API keys and model paths
+pytest            # 516 tests, ~6 s — all model/terraform calls mocked
 ```
-
-### 2. Start all services
-
-```bash
-make up
-```
-
-- Frontend: http://localhost:3000
-- API docs: http://localhost:8000/docs
-
-### 3. Generate dataset
-
-```bash
-make generate-dataset
-```
-
-### 4. Run fine-tuning (requires GPU)
-
-```bash
-make train
-```
-
-### 5. Run evaluation benchmark
-
-```bash
-make benchmark
-```
-
----
-
-## Development
-
-```bash
-# Install Python deps
-pip install -r requirements.txt
-
-# Run backend dev server
-make dev-backend
-
-# Run frontend dev server
-make dev-frontend
-
-# Run tests
-make test
-
-# Lint code
-make lint
-```
-
----
-
-## Build Phases
-
-| Phase | Module | Status |
-|-------|--------|--------|
-| 0 | Project Scaffold | ✅ Complete |
-| 1 | Terraform Drift Parser | 🔜 Upcoming |
-| 2 | Rule-Based Drift Engine | 🔜 Upcoming |
-| 3 | LLM Reasoning Engine | 🔜 Upcoming |
-| 4 | Synthetic Dataset Generator | 🔜 Upcoming |
-| 5 | LoRA Fine-Tuning Pipeline | 🔜 Upcoming |
-| 6 | Remediation Patch Generator | 🔜 Upcoming |
-| 7 | Terraform Validation Sandbox | 🔜 Upcoming |
-| 8 | FastAPI Backend | 🔜 Upcoming |
-| 9 | Evaluation Framework | 🔜 Upcoming |
-| 10 | Web Dashboard | 🔜 Upcoming |
-| 11 | Docker Deployment | 🔜 Upcoming |
-| 12 | Documentation & Research Artefacts | 🔜 Upcoming |
-
----
-
-## Research Context
-
-- **University:** Heriot-Watt University
-- **Programme:** MSc Artificial Intelligence (2025–2026)
-- **Dissertation title:** Semantic Drift Detection in Infrastructure-as-Code using Large Language Models
-- **Dataset:** 1200+ synthetic Terraform drift scenarios (AWS · Azure · GCP)
-- **Evaluation:** Precision · Recall · F1 · Latency P50/P95/P99 · Patch Success Rate
 
 ---
 
