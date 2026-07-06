@@ -1,0 +1,75 @@
+{
+  "approach": "zero_shot",
+  "split": "test",
+  "n_samples": 112,
+  "macro_f1": 0.323639,
+  "accuracy": 0.473214,
+  "macro_precision": 0.397488,
+  "macro_recall": 0.355371,
+  "per_class": [
+    {
+      "label": "Critical",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 2
+    },
+    {
+      "label": "High",
+      "precision": 0.13157894736842105,
+      "recall": 0.45454545454545453,
+      "f1": 0.20408163265306123,
+      "support": 11
+    },
+    {
+      "label": "Medium",
+      "precision": 0.5636363636363636,
+      "recall": 0.62,
+      "f1": 0.5904761904761905,
+      "support": 50
+    },
+    {
+      "label": "Low",
+      "precision": 0.8947368421052632,
+      "recall": 0.3469387755102041,
+      "f1": 0.5,
+      "support": 49
+    }
+  ],
+  "false_positive_rate": 0.186394,
+  "false_positive_count": 59,
+  "false_negative_count": 59,
+  "avg_latency_ms": 24789.606,
+  "total_latency_ms": 2776435.866,
+  "confusion_matrix": {
+    "Critical": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 1,
+      "Low": 0
+    },
+    "High": {
+      "Critical": 0,
+      "High": 5,
+      "Medium": 5,
+      "Low": 1
+    },
+    "Medium": {
+      "Critical": 0,
+      "High": 18,
+      "Medium": 31,
+      "Low": 1
+    },
+    "Low": {
+      "Critical": 0,
+      "High": 14,
+      "Medium": 18,
+      "Low": 17
+    }
+  },
+  "evaluated_at": "2026-07-01T22:31:33.358619Z",
+  "model": "qwen2.5-coder:3b",
+  "dataset": "grounded_dataset_augmented/test.chat.jsonl",
+  "risk_mae": 2.228,
+  "risk_n": 112
+}

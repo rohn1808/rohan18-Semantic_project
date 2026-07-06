@@ -22,7 +22,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from backend.api.routers import analyse, detect, health, remediate, validate
+from backend.api.routers import analyse, detect, evaluate, health, remediate, validate
 from backend.utils.config import settings
 from backend.utils.logger import configure_logging, get_logger
 
@@ -98,3 +98,4 @@ app.include_router(detect.router)
 app.include_router(analyse.router)
 app.include_router(remediate.router)
 app.include_router(validate.router)
+app.include_router(evaluate.router)

@@ -1,0 +1,48 @@
+{
+  "A_rule_based": {
+    "model": "rule_engine",
+    "n": 156,
+    "macro_f1": 0.178,
+    "accuracy": 0.391,
+    "macro_precision": 0.187,
+    "macro_recall": 0.25,
+    "risk_mae": null,
+    "per_class_f1": {
+      "Critical": 0.0,
+      "High": 0.143,
+      "Medium": 0.0,
+      "Low": 0.569
+    },
+    "rule_coverage": 0.071
+  },
+  "C_finetuned": {
+    "model": "semantic-drift",
+    "n": 156,
+    "macro_f1": 0.347,
+    "accuracy": 0.5,
+    "risk_mae": 1.889,
+    "per_class_f1": {
+      "Critical": 0.0,
+      "High": 0.5,
+      "Medium": 0.26,
+      "Low": 0.629
+    },
+    "elapsed_s": 28046.7,
+    "sec_per_call": 179.8
+  },
+  "B_zeroshot_base": {
+    "model": "qwen2.5-coder:3b",
+    "n": 156,
+    "macro_f1": 0.308,
+    "accuracy": 0.487,
+    "risk_mae": 2.098,
+    "per_class_f1": {
+      "Critical": 0.0,
+      "High": 0.152,
+      "Medium": 0.679,
+      "Low": 0.4
+    },
+    "elapsed_s": 3609.3,
+    "sec_per_call": 23.1
+  }
+}

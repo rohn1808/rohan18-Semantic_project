@@ -1,0 +1,40 @@
+
+══════════════════════════════════════════════════════════════════
+  STAGE 1 · DETECT  (config vs. live state)
+══════════════════════════════════════════════════════════════════
+  Resource : aws_elasticsearch_domain.positive1
+  Drift    : kms_key_id  'some-key-id' → None
+  Source   : real test-set case gd_00416 (unseen policy: ElasticSearch Encryption With KMS Disabled)
+  Ground truth: severity High, risk 7.1/10
+
+══════════════════════════════════════════════════════════════════
+  STAGE 2 · ANALYSE  (fine-tuned Qwen2.5-Coder-3B via Ollama)
+══════════════════════════════════════════════════════════════════
+  Severity   : High   ✓ matches ground truth
+  Risk score : 7.9/10   (ground truth 7.1/10)
+  Policy     : kics:2a3dd4c   CWE: 311
+  Reasoning  : The after state violates the policy 'Elasticsearch Not Encrypted At Rest': Check if Elasticsearch is encrypted at Rest This raises the resource's risk to High (score 7.9).
+  (latency 23519 ms)
+
+══════════════════════════════════════════════════════════════════
+  STAGE 3 · REMEDIATE  (generate HCL patch)
+══════════════════════════════════════════════════════════════════
+  Strategy   : llm   risk: critical
+  Explanation: Revert the attribute to its compliant value This raises the resource's risk to Medium (score 6.8) and brings it into compliance This raises the resource's risk to its compliant value This raises the r
+  Proposed patch:
+    kms_key_id = "<your-value>"
+
+══════════════════════════════════════════════════════════════════
+  STAGE 4 · VALIDATE  (real `terraform validate`)
+══════════════════════════════════════════════════════════════════
+  Validating : the remediated configuration (declared block with patch applied)
+  terraform  : 1.15.7
+  Status     : valid
+  Valid      : True   errors: 0  warnings: 0
+  (elapsed 54160 ms)
+
+══════════════════════════════════════════════════════════════════
+  PIPELINE COMPLETE
+══════════════════════════════════════════════════════════════════
+  Detected a High-severity drift (risk 7.9/10), generated a fix, and terraform confirmed it is VALID.
+
