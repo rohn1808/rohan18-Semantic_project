@@ -49,6 +49,7 @@ crash.log
 *.swp
 *.swo
 
+
 # OS
 .DS_Store
 Thumbs.db
@@ -59,3 +60,6 @@ Thumbs.db
 # Evaluation results (generated artifacts)
 backend/evaluation/results/*.png
 backend/evaluation/results/*.csv
+
+# Phase 1 data sourcing — cloned AWS Terraform corpus (large, reproducible from the xlsx index)
+datasource/
