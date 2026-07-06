@@ -14,6 +14,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from backend.drift_detection.rule_engine import RuleEngine
+from backend.llm.grounded_analyzer import GroundedAnalyzer
 from backend.llm.reasoning_engine import LLMReasoningEngine
 from backend.remediation.patch_generator import PatchGenerator
 from backend.utils.config import settings
@@ -21,6 +22,9 @@ from backend.utils.logger import get_logger
 from backend.validation.runner import ValidationRunner
 
 logger = get_logger(__name__)
+
+# Both expose async analyse() / analyse_batch(); the API depends on the interface, not the class.
+LLMEngine = LLMReasoningEngine | GroundedAnalyzer
 
 
 # ── Rule Engine ───────────────────────────────────────────────────────────────
@@ -38,24 +42,28 @@ def get_rule_engine() -> RuleEngine:
 # ── LLM Reasoning Engine ──────────────────────────────────────────────────────
 
 @lru_cache(maxsize=1)
-def _get_llm_engine() -> LLMReasoningEngine:
-    mode = settings.llm_mode
-    model = settings.llm_model_name
-    logger.info("initialising_llm_engine", mode=mode, model=model)
+def _get_llm_engine() -> LLMEngine:
+    backend = settings.llm_backend
 
-    # Use mock backend unless a real mode is explicitly configured
-    if mode in ("mock", "") or not mode:
+    # Deployed path: the fine-tuned model served locally by Ollama (Approach C).
+    if backend == "ollama":
+        logger.info("initialising_grounded_analyzer", model=settings.ollama_model, host=settings.ollama_host)
+        return GroundedAnalyzer(
+            model=settings.ollama_model,
+            host=settings.ollama_host,
+            temperature=settings.llm_temperature,
+        )
+
+    mode = settings.llm_mode
+    logger.info("initialising_llm_engine", mode=mode, model=settings.llm_model_name)
+    if backend == "mock" or mode in ("mock", "") or not mode:
         return LLMReasoningEngine(mode="mock")
 
     adapter_path = settings.llm_adapter_path if mode == "fine_tuned" else None
-    return LLMReasoningEngine(
-        mode=mode,
-        model_name=model,
-        adapter_path=adapter_path,
-    )
+    return LLMReasoningEngine(mode=mode, model_name=settings.llm_model_name, adapter_path=adapter_path)
 
 
-def get_llm_engine() -> LLMReasoningEngine:
+def get_llm_engine() -> LLMEngine:
     return _get_llm_engine()
 
 
@@ -91,6 +99,6 @@ def get_validation_runner() -> ValidationRunner:
 # ── Typed aliases (convenience) ───────────────────────────────────────────────
 
 RuleEngineDep = Annotated[RuleEngine, Depends(get_rule_engine)]
-LLMEngineDep = Annotated[LLMReasoningEngine, Depends(get_llm_engine)]
+LLMEngineDep = Annotated[LLMEngine, Depends(get_llm_engine)]
 PatchGeneratorDep = Annotated[PatchGenerator, Depends(get_patch_generator)]
 ValidationRunnerDep = Annotated[ValidationRunner, Depends(get_validation_runner)]

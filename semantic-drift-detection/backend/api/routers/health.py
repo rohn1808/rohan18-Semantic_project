@@ -15,11 +15,12 @@ async def health() -> HealthResponse:
 
 @router.get("/api/v1/info", response_model=InfoResponse, summary="System information")
 async def info() -> InfoResponse:
+    llm_model = settings.ollama_model if settings.llm_backend == "ollama" else settings.llm_model_name
     return InfoResponse(
         service="semantic-drift-detection",
         version="0.1.0",
         llm_mode=settings.llm_mode,
-        llm_model=settings.llm_model_name,
+        llm_model=llm_model,
         debug=settings.debug,
         environment="development" if settings.debug else "production",
         phases_complete=[
@@ -32,5 +33,6 @@ async def info() -> InfoResponse:
             "Phase 6: Remediation Patch Generator",
             "Phase 7: Terraform Validation Sandbox",
             "Phase 8: FastAPI Backend",
+            "Phase 9: Evaluation Framework",
         ],
     )

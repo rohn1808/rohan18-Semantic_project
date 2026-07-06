@@ -53,10 +53,13 @@ def _to_response(event_id: str, result: object) -> AnalysisResponse:
     return AnalysisResponse(
         drift_event_id=event_id,
         severity=result.severity,          # type: ignore[attr-defined]
+        risk_score=getattr(result, "risk_score", 0.0),
         intentional=result.intentional,    # type: ignore[attr-defined]
         reasoning=result.reasoning,        # type: ignore[attr-defined]
         impact=result.impact,              # type: ignore[attr-defined]
         remediation_summary=result.remediation_summary,  # type: ignore[attr-defined]
+        policy_id=getattr(result, "policy_id", ""),
+        cwe=getattr(result, "cwe", ""),
         confidence=result.confidence,      # type: ignore[attr-defined]
         mode=result.mode,                  # type: ignore[attr-defined]
         latency_ms=result.latency_ms,      # type: ignore[attr-defined]

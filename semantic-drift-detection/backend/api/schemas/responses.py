@@ -36,10 +36,13 @@ class DetectResponse(BaseModel):
 class AnalysisResponse(BaseModel):
     drift_event_id: str
     severity: str
+    risk_score: float = 0.0          # 0–10 fine-grained score (fine-tuned model)
     intentional: bool
     reasoning: str
     impact: list[str]
     remediation_summary: str
+    policy_id: str = ""              # governing policy the model cites (grounding)
+    cwe: str = ""
     confidence: float
     mode: str
     latency_ms: float

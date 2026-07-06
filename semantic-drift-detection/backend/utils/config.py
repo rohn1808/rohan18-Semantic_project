@@ -16,7 +16,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./drift_detection.db"
 
     # LLM
-    llm_mode: str = "zero_shot"
+    llm_backend: str = "ollama"          # "ollama" (fine-tuned, deployed) | "hf" | "mock"
+    llm_mode: str = "fine_tuned"
     llm_model_name: str = "mistralai/Mistral-7B-Instruct-v0.2"
     llm_adapter_path: str = "./models/lora_adapter"
     llm_max_tokens: int = 4096
@@ -29,7 +30,7 @@ class Settings(BaseSettings):
 
     # Ollama
     ollama_host: str = "http://localhost:11434"
-    ollama_model: str = "mistral"
+    ollama_model: str = "semantic-drift"
 
     # Sandbox
     sandbox_image: str = "terraform-sandbox:latest"

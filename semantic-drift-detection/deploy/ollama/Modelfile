@@ -1,0 +1,29 @@
+# Ollama Modelfile — Semantic Drift Detection (fine-tuned Qwen2.5-Coder-3B)
+# Build:  ollama create semantic-drift -f Modelfile
+# Run:    ollama run semantic-drift
+#
+# Place the GGUF exported from the Colab notebook next to this file as
+# `semantic-drift-q4.gguf` before running `ollama create`.
+
+FROM ./semantic-drift-q4.gguf
+
+# Qwen2.5 ChatML template
+TEMPLATE """{{ if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ .Response }}<|im_end|>
+"""
+
+# Matches the system prompt used during fine-tuning
+SYSTEM """You are a senior Infrastructure-as-Code security analyst. You are given a Terraform configuration change as a before/after pair. Assess the CURRENT (after) state for security and compliance drift. Respond ONLY with a JSON object with keys: severity (one of Critical, High, Medium, Low), risk_score (float 0-10), reasoning, impact (list of strings), remediation_summary, policy_id, cwe, confidence (float 0-1)."""
+
+PARAMETER temperature 0.1
+PARAMETER top_p 0.9
+PARAMETER stop "<|im_end|>"
+
+# 8 GB M1: cap context so the KV cache stays small (training examples fit in ~2k tokens).
+# The model's 32k default context otherwise allocates a huge cache and thrashes swap.
+PARAMETER num_ctx 4096
+PARAMETER num_predict 384
