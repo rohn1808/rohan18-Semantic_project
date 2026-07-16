@@ -1,164 +1,134 @@
-# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models
+# Semantic Drift Severity Assessment in Terraform Infrastructure-as-Code
 
-**MSc Artificial Intelligence Dissertation**
-**Heriot-Watt University | 2025–2026**
-**Author: Rohan Gupta**
+**MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
+
+A system that reads a **Terraform configuration change** (`before` → `after`) and predicts
+**how dangerous** it is — `Critical / High / Medium / Low` — with grounded, leakage-free
+evaluation. Standard tools detect *that* infrastructure drifted; this project judges *how
+severe the drift is, and why.*
+
+> Full technical detail: **[ARCHITECTURE.md](ARCHITECTURE.md)** · demonstration guide:
+> **[MODEL_DEMONSTRATION.md](MODEL_DEMONSTRATION.md)**
 
 ---
 
 ## What this is
 
-A working, locally-runnable framework that detects **semantic configuration drift** in
-Terraform IaC and assesses it with a **fine-tuned LLM**. Deployed cloud resources diverge
-from their declared configuration (console edits, scaling events, misconfigurations);
-traditional drift tools compare structure only — they cannot judge *how dangerous* a
-change is. This system adds that judgement:
+Four independent approaches were built and compared on the **same leakage-free test set**
+(156 cases whose governing policies are **never seen in training**):
 
-- **Severity classification** (Critical / High / Medium / Low) **+ a 0–10 risk score**
-- **Grounded reasoning** — the model cites the governing security policy and CWE
-- **Remediation patch generation**, checked by **real `terraform validate`**
-- Runs **entirely locally**: the fine-tuned 3B model is served by Ollama (~2 GB, CPU/Metal)
-
-The model is **Qwen2.5-Coder-3B-Instruct**, LoRA fine-tuned on a purpose-built, grounded
-drift dataset and quantised to Q4_K_M GGUF.
+| ID | Approach | Type |
+|----|----------|------|
+| **A** | Rule-based baseline | 19 hand-written rules |
+| **B** | Zero-shot LLM | Qwen2.5-Coder-3B, no fine-tuning |
+| **C** | Fine-tuned LLM | Qwen2.5-Coder-3B + LoRA (severity + 0–10 risk + policy + CWE) |
+| **D** | Severity classifier | TF-IDF + calibrated linear SVM (laptop, no GPU) |
 
 ---
 
-## Research design & measured results
+## Results — approach comparison (unseen-policy test, n = 156)
 
-Three approaches are compared on the **same held-out test set** — 156 drift cases whose
-governing policies were **never seen in training** (leakage-free, policy-disjoint split):
+| Approach | Method | Macro-F1 | Accuracy |
+|----------|--------|:--------:|:--------:|
+| A | Rule-based baseline | 0.178 | 0.391 |
+| B | Zero-shot LLM | 0.308 | 0.487 |
+| C | Fine-tuned LLM (v2) | 0.499 | **0.782** |
+| **D** | **Severity classifier** | **0.563** | 0.500 |
 
-| Approach | Method | Macro-F1 | Accuracy | Risk MAE (0–10) |
-|---|---|:--:|:--:|:--:|
-| A | Rule-based baseline (19 rules) | 0.178 | 0.391 | — |
-| B | Zero-shot LLM (base Qwen2.5-Coder-3B) | 0.308 | 0.487 | 2.10 |
-| **C** | **Fine-tuned LLM (this work)** | **0.347** | **0.500** | **1.89** |
+![Approach comparison](backend/evaluation/results/figures/approach_comparison_ABCD.png)
 
-Key findings:
+**Headline findings**
+- **Rules don't generalise** — the baseline fired on only **7.1%** of unseen-policy cases.
+- **Fine-tuning lifted LLM accuracy from ~50% → 78%** (and cut risk error nearly in half).
+- The **classifier has the best balanced score** (macro-F1 0.563) and runs in seconds on a laptop.
+- **LLM vs classifier is a real trade-off:** the LLM wins accuracy (common Medium/Low), the
+  classifier wins balance (rare High/Critical).
 
-- **Rules don't generalise:** the rule baseline *fired on only 7.1%* of unseen-policy
-  cases (per-class F1: Critical 0.00, Medium 0.00) — fixed rule vocabularies cannot cover
-  the policy space.
-- **LLM reasoning beats rules** (B vs A: +73% macro-F1) and **fine-tuning beats
-  zero-shot** (C vs B: +13% macro-F1, −10% risk error). The zero-shot model over-predicts
-  "Medium"; fine-tuning teaches genuine severity discrimination (High F1 0.15 → 0.50).
-- **Quantisation is free:** the local Q4 model reproduces the full-precision training
-  result (0.347 vs 0.344 macro-F1).
+---
 
-Figures, per-class breakdowns, worked examples, and the full-pipeline demo transcript are
-in `backend/evaluation/results/`.
+## Evaluation per dataset (dataset evolution)
 
-### Honest limitations
+Three dataset versions were built; the LLM was re-trained and re-evaluated on each:
 
-- Absolute accuracy is modest (~50%); the contribution is the **grounded methodology,
-  leakage-free evaluation, and measured improvement over baselines**, not a SOTA score.
-- **Critical** severity is under-represented (n=2 in test) and effectively unmeasurable.
-- The model **under-calls severity out-of-distribution**: on hand-written configs whose
-  formatting differs from the training corpus it tends to answer "compliant/Low".
-  A style-diversified, Critical-upweighted training set targeting exactly this is built
-  and committed (`grounded_dataset_v2/`, 8,559 examples) but not yet trained.
-- Reasoning text from the 3B model can be repetitive; severity/risk/policy fields are the
-  reliable outputs.
+| Model | Dataset | Train size | Macro-F1 | Accuracy | Risk MAE |
+|-------|---------|-----------:|:--------:|:--------:|:--------:|
+| Fine-tuned LLM | v1 (augmented) | 2,766 | 0.347 | 0.500 | 1.89 |
+| Fine-tuned LLM | v2 (style-augmented) | 8,559 | **0.499** | **0.782** | **1.08** |
+| Classifier | v2 | 8,559 | 0.563 | 0.500 | — |
+
+The v2 style augmentation (formatting variation + Critical up-weighting) measurably improved
+the **LLM** (0.347 → 0.499 macro-F1; 50% → 78% accuracy).
 
 ---
 
 ## How the labels stay honest (grounding)
 
-Severity labels are **not** hand-authored. A grounding knowledge base is built from three
-independent, industry-standard IaC scanners:
+Severity labels are **not hand-authored** — they come from three industry security scanners:
 
 | Source | Contribution |
-|---|---|
-| **KICS** (Checkmarx) | 340 AWS Terraform policies: severity, 0–10 risk score, CWE, and labelled violating/compliant `.tf` fixtures — the label authority |
-| **Checkov** (Prisma) | 366 policy definitions: resource coverage + rationale |
-| **tfsec / Trivy** (Aqua) | 175 checks: severity cross-reference + remediation text |
+|--------|--------------|
+| **KICS** (Checkmarx) | 340 AWS policies: severity, 0–10 risk, CWE, fixtures — the label authority |
+| **Checkov** (Prisma) | 366 checks: coverage + rationale |
+| **tfsec / Trivy** (Aqua) | 175 checks: severity cross-check + remediation |
 
-Dataset construction (`backend/datasets/`):
-- **Policy-anchored examples** from KICS fixture pairs + **2,327 real-world violations**
-  mined by scanning a 252-repository AWS Terraform corpus (26k `.tf` files; index in
-  `aws_terraform_repositories.xlsx`, corpus itself not committed — reproducible via the
-  spreadsheet's clone URLs).
-- **Both drift directions** are taught: introducing a violation inherits the policy's
-  severity; remediating or cosmetic changes are labelled safe.
-- **Leakage-free splits by policy family** — verified zero shared policies *and* zero
-  shared config text between train and eval/test.
+No circular self-labelling — targets come from an external authority. Real violations were
+also mined from a **252-repository AWS Terraform corpus** (35,657 scanner findings).
 
 ---
 
-## Architecture (as built)
+## The datasets (leakage-free)
 
-```
-Terraform configs / state / plan
-        │
-        ├── TF Parser                 backend/drift_detection/terraform_parser.py
-        │
-        ├── A · Rule Engine           backend/drift_detection/rule_engine.py   (baseline)
-        │
-        ├── B/C · GroundedAnalyzer    backend/llm/grounded_analyzer.py
-        │        └── Ollama ▸ semantic-drift (fine-tuned Qwen2.5-Coder-3B, Q4 GGUF)
-        │            → severity · risk 0–10 · reasoning · policy id · CWE
-        │
-        ├── Patch Generator           backend/remediation/patch_generator.py
-        │
-        ├── Terraform Sandbox         backend/validation/sandbox.py  (real `terraform validate`)
-        │
-        ├── Evaluation Framework      backend/evaluation/  (A/B/C benchmark, plots, examples)
-        │
-        └── FastAPI                   backend/api/  →  /docs · /health · /api/v1/*
-```
+| Version | Dir | Train | Eval | Test | Added |
+|---------|-----|------:|-----:|-----:|-------|
+| v0 | `grounded_dataset/` | 655 | 73 | 73 | KICS fixtures |
+| v1 | `grounded_dataset_augmented/` | 2,766 | 206 | 156 | + real corpus violations |
+| v2 | `grounded_dataset_v2/` | 8,559 | 206 | 156 | + style augmentation, Critical ×4 |
+
+**Split by policy family** — each policy lands in exactly one split. Verified **zero shared
+policies and zero shared config text** between train and test, so scores reflect genuine
+generalisation to unseen policies.
 
 ---
 
-## Quickstart (run it locally)
+## The models (summary)
 
-Prerequisites: Python 3.11+, [Ollama](https://ollama.com). Optional: Terraform CLI
-(`brew install hashicorp/tap/terraform`) for the validation stage; KICS
-(`brew install kics`) to rebuild datasets from scratch.
+- **LLM (B/C):** `Qwen2.5-Coder-3B-Instruct`, LoRA (`r=16`, 0.96% params trainable), trained
+  with Unsloth, exported to **GGUF (Q4_K_M, ~2 GB)**, served locally via **Ollama**. Returns
+  severity + 0–10 risk + governing policy + CWE.
+- **Classifier (D):** word + character TF-IDF over `resource_type` + after-config + diff →
+  `CalibratedClassifierCV(LinearSVC)`. Predicts severity + a confidence, in seconds on CPU.
+
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for full configs, training curves and the pipeline.
+
+---
+
+## Quickstart — the classifier (fastest, no GPU)
 
 ```bash
-# 1 · Install runtime dependencies
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2 · Get the fine-tuned model into Ollama
-#     Train it yourself (free Colab T4, ~1 h): docs/FINETUNING.md
-#     then place the exported GGUF at deploy/ollama/semantic-drift-q4.gguf
-cd deploy/ollama && ollama create semantic-drift -f Modelfile && cd ../..
+# train + evaluate the classifier (seconds, CPU)
+python -m backend.classifier.severity_classifier train
 
-# 3 · Start the API (uses the Ollama model by default: llm_backend=ollama)
-uvicorn backend.api.main:app --port 8000
-#     → http://localhost:8000/docs   (Swagger)   ·   /health
-
-# 4 · End-to-end demo: detect → analyse → remediate → terraform validate
-python demo_pipeline.py                      # built-in example
-python demo_pipeline.py --test-id gd_00416   # real unseen-policy test case
+# live demo — classify real security regressions
+python demo_classifier.py
 ```
 
-### Reproduce the evaluation
-
+### The LLM pipeline (optional, needs Ollama)
 ```bash
-python -m backend.evaluation.ollama_eval --model semantic-drift \
-    --dataset grounded_dataset_augmented/test.chat.jsonl          # Approach C
-python -m backend.evaluation.ollama_eval --model qwen2.5-coder:3b \
-    --approach zero_shot --dataset grounded_dataset_augmented/test.chat.jsonl   # B
-python -m backend.evaluation.approach_a                           # A + merge table
-python -m backend.evaluation.plots                                # figures
-python -m backend.evaluation.report_examples --model semantic-drift \
-    --dataset grounded_dataset_augmented/test.jsonl --n 10        # worked examples
+uvicorn backend.api.main:app --port 8000     # API + Swagger at /docs
+python demo_pipeline.py --test-id gd_00416   # detect → analyse → remediate → terraform validate
 ```
 
-### Rebuild the datasets (optional)
+---
 
-```bash
-# clone the three scanner repos into ../datasource/policy_sources (kics/checkov/trivy-checks)
-python -m backend.grounding.build_kb                 # label-authority KB
-python -m backend.datasets.grounded_builder          # fixture-based dataset
-kics scan -p ../datasource --exclude-paths ../datasource/policy_sources \
-     -t Terraform --report-formats json -o ../datasource/kics_scan --output-name results
-python -m backend.datasets.corpus_augment --scan ../datasource/kics_scan/results.json
-python -m backend.datasets.v2_builder                # style-augmented v2 (not yet trained)
-```
+## Honest limitations
+- Absolute accuracy is modest; the contribution is the **grounded, leakage-free methodology**
+  and the **measured multi-approach comparison**, not a single state-of-the-art score.
+- **Critical** is under-represented in test (n=2) and hard to measure reliably.
+- The classifier confuses **Medium vs Low** (semantically close for surface features).
+- The LLM under-calls severity on out-of-distribution formatting.
 
 ---
 
@@ -167,38 +137,25 @@ python -m backend.datasets.v2_builder                # style-augmented v2 (not y
 ```
 semantic-drift-detection/
 ├── backend/
-│   ├── api/                    # FastAPI app (detect / analyse / remediate / validate)
-│   ├── drift_detection/        # TF parser + rule engine (Approach A)
-│   ├── grounding/              # KICS/Checkov/tfsec label-authority KB builder
-│   ├── datasets/               # grounded dataset builders (fixtures, corpus scan, v2)
-│   ├── llm/                    # GroundedAnalyzer (Ollama) + legacy HF engine + prompts
-│   ├── remediation/            # HCL patch generator (template + LLM strategies)
-│   ├── validation/             # Terraform sandbox (real terraform validate)
-│   ├── evaluation/             # A/B/C benchmark, metrics, plots, worked examples
-│   └── utils/                  # config, logging
-├── grounded_dataset/           # v0: fixture-only dataset (801 examples)
-├── grounded_dataset_augmented/ # v1: + real-world corpus scan (3,128) — model trained on this
-├── grounded_dataset_v2/        # v2: style-augmented, Critical-upweighted (8,559) — future work
-├── deploy/ollama/              # Modelfile (GGUF goes here; not committed — 1.9 GB)
-├── notebooks/                  # Colab fine-tuning notebook (Unsloth QLoRA)
-├── docs/                       # FINETUNING.md, architecture notes
-├── tests/                      # 516 tests (LLM/terraform mocked; no GPU needed)
-└── demo_pipeline.py            # 4-stage end-to-end demo
-```
-
-Not implemented: web dashboard (API + Swagger UI serve as the interface); Docker-based
-sandbox isolation (validation runs via the local Terraform CLI).
-
----
-
-## Testing
-
-```bash
-pytest            # 516 tests, ~6 s — all model/terraform calls mocked
+│   ├── grounding/      # KICS/Checkov/tfsec → label-authority KB
+│   ├── datasets/       # grounded dataset builders (v0/v1/v2)
+│   ├── drift_detection/# Terraform parser + rule engine (A)
+│   ├── llm/            # fine-tuned model via Ollama (B/C)
+│   ├── classifier/     # severity classifier (D)
+│   ├── remediation/    # HCL patch generator
+│   ├── validation/     # terraform validate sandbox
+│   ├── evaluation/     # A/B/C/D benchmark + figures
+│   └── api/            # FastAPI app
+├── grounded_dataset*/  # datasets v0 / v1 / v2
+├── deploy/ollama/      # Modelfile (GGUF → Ollama)
+├── notebooks/          # LoRA fine-tuning notebooks
+├── demo_classifier.py  # live classifier demo
+├── demo_pipeline.py    # 4-stage LLM pipeline demo
+├── ARCHITECTURE.md     # full technical architecture
+└── MODEL_DEMONSTRATION.md
 ```
 
 ---
 
 ## License
-
 MIT License — see [LICENSE](LICENSE)

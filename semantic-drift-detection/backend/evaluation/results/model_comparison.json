@@ -1,0 +1,272 @@
+{
+  "qwen2.5-coder:3b": {
+    "label": "Raw Qwen2.5-Coder-3B (zero-shot)",
+    "stats": {
+      "n_requests": 12,
+      "n_concurrent": 2,
+      "total_time_s": 368.7278740840047,
+      "throughput_requests_per_sec": 0.03254432562173513,
+      "avg_latency_ms": 59032.529857749374,
+      "errors": 0
+    },
+    "scores": [
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.9,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.12,
+        "overall_score": 0.802,
+        "test_id": "gd_00031"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.5,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.15999999999999992,
+        "overall_score": 0.786,
+        "test_id": "gd_00034"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.0,
+        "risk_score_gold": 5.2,
+        "risk_error": 0.21999999999999997,
+        "overall_score": 0.762,
+        "test_id": "gd_00040"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 4.8,
+        "risk_score_gold": 5.9,
+        "risk_error": 0.1100000000000001,
+        "overall_score": 0.8059999999999999,
+        "test_id": "gd_00139"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "High",
+        "severity_gold": "Medium",
+        "risk_score_pred": 7.8,
+        "risk_score_gold": 4.9,
+        "risk_error": 0.2899999999999999,
+        "overall_score": 0.734,
+        "test_id": "gd_00142"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.8,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.13,
+        "overall_score": 0.798,
+        "test_id": "gd_00172"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.8,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.13,
+        "overall_score": 0.798,
+        "test_id": "gd_00181"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.8,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.13,
+        "overall_score": 0.798,
+        "test_id": "gd_00217"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "High",
+        "severity_gold": "Critical",
+        "risk_score_pred": 10.0,
+        "risk_score_gold": 9.4,
+        "risk_error": 0.05999999999999994,
+        "overall_score": 0.8260000000000001,
+        "test_id": "gd_00338"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Medium",
+        "severity_gold": "High",
+        "risk_score_pred": 3.0,
+        "risk_score_gold": 8.0,
+        "risk_error": 0.5,
+        "overall_score": 0.6499999999999999,
+        "test_id": "gd_00350"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.0,
+        "risk_score_gold": 6.5,
+        "risk_error": 0.35,
+        "overall_score": 0.71,
+        "test_id": "gd_00413"
+      },
+      {
+        "severity_match": 1.0,
+        "severity_pred": "High",
+        "severity_gold": "High",
+        "risk_score_pred": 7.9,
+        "risk_score_gold": 7.1,
+        "risk_error": 0.08000000000000007,
+        "overall_score": 0.968,
+        "test_id": "gd_00416"
+      }
+    ],
+    "avg_overall": 0.7865000000000001,
+    "avg_severity_match": 0.7708333333333334
+  },
+  "semantic-drift": {
+    "label": "Fine-tuned (LoRA-adapted)",
+    "stats": {
+      "n_requests": 12,
+      "n_concurrent": 2,
+      "total_time_s": 381.0062832090043,
+      "throughput_requests_per_sec": 0.03149554358770849,
+      "avg_latency_ms": 61552.07261466785,
+      "errors": 0
+    },
+    "scores": [
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.5,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.15999999999999992,
+        "overall_score": 0.786,
+        "test_id": "gd_00031"
+      },
+      {
+        "severity_match": 1.0,
+        "severity_pred": "Medium",
+        "severity_gold": "Medium",
+        "risk_score_pred": 0.0,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.51,
+        "overall_score": 0.796,
+        "test_id": "gd_00034"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.0,
+        "risk_score_gold": 5.2,
+        "risk_error": 0.21999999999999997,
+        "overall_score": 0.762,
+        "test_id": "gd_00040"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 4.8,
+        "risk_score_gold": 5.9,
+        "risk_error": 0.1100000000000001,
+        "overall_score": 0.8059999999999999,
+        "test_id": "gd_00139"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "High",
+        "severity_gold": "Medium",
+        "risk_score_pred": 7.8,
+        "risk_score_gold": 4.9,
+        "risk_error": 0.2899999999999999,
+        "overall_score": 0.734,
+        "test_id": "gd_00142"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.8,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.13,
+        "overall_score": 0.798,
+        "test_id": "gd_00172"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.8,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.13,
+        "overall_score": 0.798,
+        "test_id": "gd_00181"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.8,
+        "risk_score_gold": 5.1,
+        "risk_error": 0.13,
+        "overall_score": 0.798,
+        "test_id": "gd_00217"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "High",
+        "severity_gold": "Critical",
+        "risk_score_pred": 10.0,
+        "risk_score_gold": 9.4,
+        "risk_error": 0.05999999999999994,
+        "overall_score": 0.8260000000000001,
+        "test_id": "gd_00338"
+      },
+      {
+        "severity_match": 0.5,
+        "severity_pred": "Low",
+        "severity_gold": "High",
+        "risk_score_pred": 0.4,
+        "risk_score_gold": 8.0,
+        "risk_error": 0.76,
+        "overall_score": 0.396,
+        "test_id": "gd_00350"
+      },
+      {
+        "severity_match": 0.75,
+        "severity_pred": "Low",
+        "severity_gold": "Medium",
+        "risk_score_pred": 3.0,
+        "risk_score_gold": 6.5,
+        "risk_error": 0.35,
+        "overall_score": 0.71,
+        "test_id": "gd_00413"
+      },
+      {
+        "severity_match": 1.0,
+        "severity_pred": "High",
+        "severity_gold": "High",
+        "risk_score_pred": 7.9,
+        "risk_score_gold": 7.1,
+        "risk_error": 0.08000000000000007,
+        "overall_score": 0.968,
+        "test_id": "gd_00416"
+      }
+    ],
+    "avg_overall": 0.7648333333333334,
+    "avg_severity_match": 0.7708333333333334
+  }
+}
