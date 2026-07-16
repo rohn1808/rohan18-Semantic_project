@@ -1,4 +1,4 @@
-# Project Architecture — Semantic Drift Severity Assessment in Terraform IaC
+# Project Architecture — Semantic Drift Detection in Infrastructure-as-Code using Large Language Model
 
 **MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
 
