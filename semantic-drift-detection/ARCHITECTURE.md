@@ -179,28 +179,6 @@ validation loss), and the best-checkpoint selection automatically discarded it.
 v2 per-class F1: Critical 0.00 · High 0.33 · Medium 0.84 · Low 0.82. Fine-tuning lifted
 accuracy from ~50% to **78%**, and cut the risk error nearly in half.
 
-### 5D · Severity classifier (Approach D)
-
-A lightweight, laptop-trainable alternative that predicts severity directly — no
-generation, no GPU, no Ollama (`backend/classifier/severity_classifier.py`).
-
-**Input text:** `resource_type` + `[AFTER]` after-config + `[ADDED]/[REMOVED]` diff lines.
-
-**Features:** a `FeatureUnion` of
-- word TF-IDF — 1–2 grams, `min_df=2`, sublinear, code-aware token pattern
-- character TF-IDF — `char_wb` 3–5 grams, `min_df=3`, sublinear
-
-(~130k features total.)
-
-**Classifier:** `CalibratedClassifierCV(LinearSVC(class_weight="balanced"), cv=3)` — the
-calibration wrapper gives usable class probabilities (a confidence score). Trains in
-seconds on CPU.
-
-**Result (v2 dataset · 156-case unseen-policy test):** macro-F1 **0.563**, accuracy
-**0.500**, per-class F1 Critical 0.667 · High 0.609 · Medium 0.460 · Low 0.517. The
-classifier is trained on the same **v2** dataset as the best LLM, so both models share a
-single training corpus.
-
 ---
 
 ## 6. Serving & pipeline layer
