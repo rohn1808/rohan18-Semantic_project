@@ -292,4 +292,3 @@ python demo_classifier.py
 
 Every reported number is reproducible from the committed code and datasets on the same
 leakage-free splits.
-```
