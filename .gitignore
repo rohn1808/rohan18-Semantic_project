@@ -63,3 +63,6 @@ backend/evaluation/results/*.csv
 
 # Phase 1 data sourcing — cloned AWS Terraform corpus (large, reproducible from the xlsx index)
 datasource/
+
+# Trained classifier artifacts (regenerated via backend.classifier.severity_classifier train)
+semantic-drift-detection/backend/classifier/artifacts/
