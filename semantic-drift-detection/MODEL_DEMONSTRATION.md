@@ -82,7 +82,7 @@ semantically close, and surface features can't fully separate them.
 
 ---
 
-## 6. Live demonstration (run this in front of the examiner)
+## 6. Live demonstration 
 
 ```bash
 cd "semantic-drift-detection"
