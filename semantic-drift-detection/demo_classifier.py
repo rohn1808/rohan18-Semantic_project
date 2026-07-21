@@ -5,7 +5,7 @@ prints the predicted severity + confidence. Use this to demonstrate the model.
     python demo_classifier.py
 """
 
-from backend.classifier.severity_classifier import load_model, predict
+from backend.classifier.severity_classifier import _DEFAULT_MODEL, load_model, predict, train
 
 EXAMPLES = [
     (
@@ -30,6 +30,9 @@ EXAMPLES = [
 
 
 def main() -> None:
+    if not _DEFAULT_MODEL.exists():
+        print("No saved model found — training it first (a few seconds)...\n")
+        train()
     print("Loading trained classifier...\n")
     model = load_model()
     print("=" * 66)
