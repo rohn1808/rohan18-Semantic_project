@@ -27,8 +27,6 @@ EXAMPLES = [
         'resource "aws_ebs_volume" "v" {\n  size      = 40\n  encrypted = false\n}',
     ),
 ]
-
-
 def main() -> None:
     if not _DEFAULT_MODEL.exists():
         print("No saved model found — training it first (a few seconds)...\n")
@@ -49,7 +47,5 @@ def main() -> None:
     print("  Model: calibrated linear SVM · trained on 8,559 grounded examples")
     print("  Evaluated on 156 unseen-policy cases (leakage-free)")
     print("=" * 66)
-
-
 if __name__ == "__main__":
     main()
