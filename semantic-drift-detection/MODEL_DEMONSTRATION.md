@@ -37,6 +37,9 @@ model judges *how severe* the change is.
 | Training data (v2) | `grounded_dataset_v2/` | 8,559 train · 206 eval · 156 test |
 | Comparison chart | `backend/evaluation/results/figures/approach_comparison_ABCD.png` | |
 
+The fine-tuned **LLM** (GGUF) is published on
+**[Hugging Face](https://huggingface.co/rohangupta1808/semantic-drift-severity-qwen2.5-coder-3b)**.
+
 ---
 
 ## 4. Results: the numbers

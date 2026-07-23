@@ -157,6 +157,8 @@ user turn provides the resource type + before/after; the model returns a JSON ob
 
 **Deployment:** merged + quantised to **GGUF (Q4_K_M, ~2 GB)** and served locally through
 **Ollama**: no cloud, no API keys (`deploy/ollama/Modelfile`, `backend/llm/grounded_analyzer.py`).
+The quantised model is published on
+**[Hugging Face](https://huggingface.co/rohangupta1808/semantic-drift-severity-qwen2.5-coder-3b)**.
 
 **Training runs & findings**
 

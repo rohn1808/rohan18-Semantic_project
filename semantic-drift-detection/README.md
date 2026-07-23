@@ -8,7 +8,8 @@ evaluation. Standard tools detect *that* infrastructure drifted; this project ju
 severe the drift is, and why.*
 
 > Full technical detail: **[ARCHITECTURE.md](ARCHITECTURE.md)** · demonstration guide:
-> **[MODEL_DEMONSTRATION.md](MODEL_DEMONSTRATION.md)**
+> **[MODEL_DEMONSTRATION.md](MODEL_DEMONSTRATION.md)** · fine-tuned model:
+> **[Hugging Face](https://huggingface.co/rohangupta1808/semantic-drift-severity-qwen2.5-coder-3b)**
 
 ---
 
@@ -94,7 +95,8 @@ generalisation to unseen policies.
 
 - **LLM (B/C):** `Qwen2.5-Coder-3B-Instruct`, LoRA (`r=16`, 0.96% params trainable), trained
   with Unsloth, exported to **GGUF (Q4_K_M, ~2 GB)**, served locally via **Ollama**. Returns
-  severity + 0–10 risk + governing policy + CWE.
+  severity + 0–10 risk + governing policy + CWE. The quantised model is published on
+  **[Hugging Face](https://huggingface.co/rohangupta1808/semantic-drift-severity-qwen2.5-coder-3b)**.
 - **Classifier (D):** word + character TF-IDF over `resource_type` + after-config + diff →
   `CalibratedClassifierCV(LinearSVC)`. Predicts severity + a confidence, in seconds on CPU.
 
