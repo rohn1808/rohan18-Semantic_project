@@ -10,7 +10,7 @@ Usage:
         --baseline qwen2.5-coder:3b \              # raw baseline
         --dataset grounded_dataset_augmented/test.jsonl \
         --n-concurrent 5 \
-        --judge-model semantic-drift              # or claude-opus-4-8 via API
+        --judge-model semantic-drift
 """
 
 from __future__ import annotations
