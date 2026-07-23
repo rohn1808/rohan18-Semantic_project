@@ -1,4 +1,4 @@
-# Semantic Drift Severity Assessment in Terraform Infrastructure-as-Code
+# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models
 
 **MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
 

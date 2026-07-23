@@ -1,4 +1,4 @@
-# Project Architecture — Semantic Drift Detection in Infrastructure-as-Code using Large Language Model
+# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models — Project Architecture
 
 **MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
 

@@ -1,4 +1,4 @@
-# Semantic Drift Severity — Model Demonstration
+# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models — Demonstration
 
 **MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
 
