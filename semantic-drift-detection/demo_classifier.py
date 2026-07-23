@@ -1,5 +1,5 @@
 """
-Live demo — runs the trained severity classifier on a few Terraform changes and
+Live demo, runs the trained severity classifier on a few Terraform changes and
 prints the predicted severity + confidence. Use this to demonstrate the model.
 
     python demo_classifier.py
@@ -29,12 +29,12 @@ EXAMPLES = [
 ]
 def main() -> None:
     if not _DEFAULT_MODEL.exists():
-        print("No saved model found — training it first (a few seconds)...\n")
+        print("No saved model found, training it first (a few seconds)...\n")
         train()
     print("Loading trained classifier...\n")
     model = load_model()
     print("=" * 66)
-    print("  LIVE SEVERITY CLASSIFICATION — Terraform drift")
+    print("  LIVE SEVERITY CLASSIFICATION, Terraform drift")
     print("=" * 66)
     for title, rtype, before, after in EXAMPLES:
         r = predict(model, rtype, before, after)

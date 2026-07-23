@@ -3,7 +3,7 @@
 **MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
 
 A system that reads a **Terraform configuration change** (`before` → `after`) and predicts
-**how dangerous** it is — `Critical / High / Medium / Low` — with grounded, leakage-free
+**how dangerous** it is, `Critical / High / Medium / Low`, with grounded, leakage-free
 evaluation. Standard tools detect *that* infrastructure drifted; this project judges *how
 severe the drift is, and why.*
 
@@ -26,7 +26,7 @@ Four independent approaches were built and compared on the **same leakage-free t
 
 ---
 
-## Results — approach comparison (unseen-policy test, n = 156)
+## Results: approach comparison (unseen-policy test, n = 156)
 
 | Approach | Method | Macro-F1 | Accuracy |
 |----------|--------|:--------:|:--------:|
@@ -38,7 +38,7 @@ Four independent approaches were built and compared on the **same leakage-free t
 ![Approach comparison](backend/evaluation/results/figures/approach_comparison_ABCD.png)
 
 **Headline findings**
-- **Rules don't generalise** — the baseline fired on only **7.1%** of unseen-policy cases.
+- **Rules don't generalise**: the baseline fired on only **7.1%** of unseen-policy cases.
 - **Fine-tuning lifted LLM accuracy from ~50% → 78%** (and cut risk error nearly in half).
 - The **classifier has the best balanced score** (macro-F1 0.563) and runs in seconds on a laptop.
 - **LLM vs classifier is a real trade-off:** the LLM wins accuracy (common Medium/Low), the
@@ -63,7 +63,7 @@ the **LLM** (0.347 → 0.499 macro-F1; 50% → 78% accuracy).
 
 ## How the labels stay honest (grounding)
 
-Severity labels are **not hand-authored** — they come from three industry security scanners:
+Severity labels are **not hand-authored**: they come from three industry security scanners:
 
 | Source | Contribution |
 |--------|--------------|
@@ -71,7 +71,7 @@ Severity labels are **not hand-authored** — they come from three industry secu
 | **Checkov** (Prisma) | 366 checks: coverage + rationale |
 | **tfsec / Trivy** (Aqua) | 175 checks: severity cross-check + remediation |
 
-No circular self-labelling — targets come from an external authority. Real violations were
+No circular self-labelling, targets come from an external authority. Real violations were
 also mined from a **252-repository AWS Terraform corpus** (35,657 scanner findings).
 
 ---
@@ -84,7 +84,7 @@ also mined from a **252-repository AWS Terraform corpus** (35,657 scanner findin
 | v1 | `grounded_dataset_augmented/` | 2,766 | 206 | 156 | + real corpus violations |
 | v2 | `grounded_dataset_v2/` | 8,559 | 206 | 156 | + style augmentation, Critical ×4 |
 
-**Split by policy family** — each policy lands in exactly one split. Verified **zero shared
+**Split by policy family**: each policy lands in exactly one split. Verified **zero shared
 policies and zero shared config text** between train and test, so scores reflect genuine
 generalisation to unseen policies.
 
@@ -102,7 +102,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for full configs, training curves and
 
 ---
 
-## Quickstart — the classifier (fastest, no GPU)
+## Quickstart: the classifier (fastest, no GPU)
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -111,7 +111,7 @@ pip install -r requirements.txt
 # train + evaluate the classifier (seconds, CPU)
 python -m backend.classifier.severity_classifier train
 
-# live demo — classify real security regressions
+# live demo: classify real security regressions
 python demo_classifier.py
 ```
 
@@ -158,4 +158,4 @@ semantic-drift-detection/
 ---
 
 ## License
-MIT License — see [LICENSE](LICENSE)
+MIT License, see [LICENSE](LICENSE)

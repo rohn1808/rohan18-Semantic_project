@@ -1,15 +1,15 @@
-# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models — Demonstration
+# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models: Demonstration
 
 **MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
 
 A model that reads a Terraform infrastructure change (before → after) and predicts
-**how dangerous** it is — `Critical / High / Medium / Low` — with a confidence score.
+**how dangerous** it is, `Critical / High / Medium / Low`, with a confidence score.
 
 ---
 
 ## 1. The problem, in one line
 Terraform declares cloud infrastructure. Real deployments *drift* from that declaration
-(manual edits, misconfigurations). Standard tools detect *that* something changed — this
+(manual edits, misconfigurations). Standard tools detect *that* something changed, this
 model judges *how severe* the change is.
 
 ---
@@ -39,7 +39,7 @@ model judges *how severe* the change is.
 
 ---
 
-## 4. Results — the numbers
+## 4. Results: the numbers
 
 ### Four approaches, same leakage-free test set (n = 156)
 
@@ -55,7 +55,7 @@ model judges *how severe* the change is.
   seconds with no GPU.
 - **Complementary strengths:** the LLM wins on accuracy, the classifier wins on balance.
 
-### Classifier — per-class F1 (Approach D)
+### Classifier: per-class F1 (Approach D)
 | Class | F1 |
 |---|:--:|
 | Critical | 0.667 |
@@ -63,7 +63,7 @@ model judges *how severe* the change is.
 | Medium | 0.460 |
 | Low | 0.517 |
 
-### Classifier — confusion matrix (rows = true, cols = predicted)
+### Classifier: confusion matrix (rows = true, cols = predicted)
 | | Critical | High | Medium | Low |
 |---|:--:|:--:|:--:|:--:|
 | **Critical** | 1 | 0 | 0 | 1 |
@@ -71,12 +71,12 @@ model judges *how severe* the change is.
 | **Medium** | 0 | 4 | 32 | 41 |
 | **Low** | 0 | 1 | 27 | 38 |
 
-The Medium↔Low block (32/41 and 27/38) is the main error source — those two classes are
+The Medium↔Low block (32/41 and 27/38) is the main error source, those two classes are
 semantically close, and surface features can't fully separate them.
 
 ---
 
-## 5. Comparison — bar chart
+## 5. Comparison: bar chart
 
 ![Approach comparison](backend/evaluation/results/figures/approach_comparison_ABCD.png)
 
@@ -89,7 +89,7 @@ cd "semantic-drift-detection"
 python demo_classifier.py
 ```
 
-Output — the model classifying real security regressions with confidence:
+Output, the model classifying real security regressions with confidence:
 
 ```
 ▶ S3 bucket public-access protection switched OFF (production)
@@ -101,25 +101,25 @@ Output — the model classifying real security regressions with confidence:
 ```
 
 The model is strongest on **encryption / access-control drift** (it reliably flags these as
-High). It is weaker on some network-rule policies — consistent with the 50% overall accuracy.
+High). It is weaker on some network-rule policies, consistent with the 50% overall accuracy.
 
 ---
 
 ## 7. Why the evaluation can be trusted
-- **External labels** — severities come from KICS/Checkov/tfsec, not from me, so there is no
+- **External labels**: severities come from KICS/Checkov/tfsec, not from me, so there is no
   circular self-labelling.
-- **Leakage-free** — train and test share **zero** policies *and* zero config text. The 156
+- **Leakage-free**: train and test share **zero** policies *and* zero config text. The 156
   test cases are governed by policies the model never saw, so the scores measure real
   generalisation.
-- **Same test set for every approach** — A, B, C and D are directly comparable.
+- **Same test set for every approach**: A, B, C and D are directly comparable.
 
 ---
 
 ## 8. Honest limitations (stated openly)
 - **Absolute accuracy is modest** (~50% for the classifier). The contribution is the grounded,
-  leakage-free methodology and the measured comparison — not a state-of-the-art score.
+  leakage-free methodology and the measured comparison, not a state-of-the-art score.
 - **Critical is under-represented** (n = 2 in test) and effectively unmeasurable.
-- **Medium vs Low confusion** — the classifier's biggest error source (see confusion matrix).
+- **Medium vs Low confusion**: the classifier's biggest error source (see confusion matrix).
 - **The fine-tuned LLM's 78% is a measured benchmark**; the classifier is the artefact that
   currently runs locally. A transformer classifier (CodeBERT) to push accuracy higher is the
   next step.

@@ -1,5 +1,5 @@
 """
-Severity classifier (Approach D) — a lightweight, locally-trainable alternative to
+Severity classifier (Approach D), a lightweight, locally-trainable alternative to
 the generative LLM. Takes a Terraform before/after change and predicts the drift
 severity (Critical / High / Medium / Low) directly, with a calibrated confidence.
 
@@ -142,7 +142,7 @@ def main() -> None:
     if args.cmd == "train":
         m = train(args.data_dir, args.model_out)
         print("\n" + "=" * 60)
-        print(f"APPROACH D — SEVERITY CLASSIFIER  (train={m['train_dir']}, unseen-policy test)")
+        print(f"APPROACH D, SEVERITY CLASSIFIER  (train={m['train_dir']}, unseen-policy test)")
         print("=" * 60)
         print(f"Macro-F1 : {m['macro_f1']:.3f}")
         print(f"Accuracy : {m['accuracy']:.3f}")

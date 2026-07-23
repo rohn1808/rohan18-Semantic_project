@@ -1,5 +1,5 @@
 """
-CodeBERT severity classifier (Approach D+) — a code-pretrained transformer with a
+CodeBERT severity classifier (Approach D+), a code-pretrained transformer with a
 4-class head, fine-tuned locally on Apple Silicon (MPS). Predicts drift severity
 directly (no generation, no GGUF, no Ollama).
 
@@ -74,7 +74,7 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--lr", type=float, default=2e-5)
-    ap.add_argument("--smoke", action="store_true", help="tiny subset, 1 epoch — API test")
+    ap.add_argument("--smoke", action="store_true", help="tiny subset, 1 epoch, API test")
     args = ap.parse_args()
 
     n = 200 if args.smoke else None

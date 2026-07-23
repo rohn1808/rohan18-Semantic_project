@@ -1,4 +1,4 @@
-# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models — Project Architecture
+# Semantic Drift Detection in Infrastructure-as-Code using Large Language Models: Project Architecture
 
 **MSc Artificial Intelligence Dissertation · Rohan Gupta · Heriot-Watt University**
 
@@ -13,7 +13,7 @@ the measured results.
 The system reads a **Terraform configuration change** (a `before` → `after` pair) and
 predicts **how dangerous** the change is:
 
-- a **severity class** — `Critical / High / Medium / Low`
+- a **severity class**: `Critical / High / Medium / Low`
 - (LLM path) a **0–10 risk score**, the **governing security policy**, and a **CWE**
 
 Standard drift tools (`terraform plan`, cloud drift detectors) detect *that* a resource
@@ -68,7 +68,7 @@ Four independent approaches were built and compared on the **same leakage-free t
 
 ---
 
-## 3. Grounding layer — the label authority
+## 3. Grounding layer: the label authority
 
 Severity labels are **not hand-authored**. They are sourced from three independent,
 industry-standard IaC security scanners, so every label cites an external policy:
@@ -83,19 +83,19 @@ The three are parsed into one unified **Grounding Knowledge Base** (`backend/gro
 Each policy record: `policy_uid`, source, title, severity, category, provider,
 resource types, CWE, risk score, reference URL, example fixtures.
 
-**Why it matters:** there is no circular self-labelling — the model's targets come from an
+**Why it matters:** there is no circular self-labelling, the model's targets come from an
 external authority, which is what makes the evaluation defensible.
 
 ---
 
-## 4. Data layer — grounded, leakage-free datasets
+## 4. Data layer: grounded, leakage-free datasets
 
 Each training example is a tuple: **`(policy, before_config, after_config, severity)`**.
 Three drift directions are taught:
 
-- **introduce** — the change creates a violation → inherits the policy's severity
-- **remediate** — the change fixes a violation → `Low`
-- **benign** — cosmetic change (rename/tag) → `Low`
+- **introduce**: the change creates a violation → inherits the policy's severity
+- **remediate**: the change fixes a violation → `Low`
+- **benign**: cosmetic change (rename/tag) → `Low`
 
 ### Dataset versions (the evolution)
 
@@ -130,14 +130,14 @@ Critical is rare by nature (few Critical-severity policies exist); v2 up-weights
 ### 5A · Rule-based baseline (Approach A)
 19 hand-written rules mapping attribute patterns to severity
 (`backend/drift_detection/rule_engine.py`). Serves as the "traditional tooling" baseline.
-On unseen policies it **fired on only 7.1%** of cases — fixed rule vocabularies cannot
+On unseen policies it **fired on only 7.1%** of cases, fixed rule vocabularies cannot
 cover the policy space.
 
 ### 5B / 5C · Large Language Model (Approaches B and C)
 
 **Base model:** `Qwen2.5-Coder-3B-Instruct` (3.1B parameters, code-pretrained).
 
-**Fine-tuning — LoRA / QLoRA** (`notebooks/`, Unsloth):
+**Fine-tuning, LoRA / QLoRA** (`notebooks/`, Unsloth):
 
 | Setting | Value |
 |---------|-------|
@@ -156,7 +156,7 @@ user turn provides the resource type + before/after; the model returns a JSON ob
 `{severity, risk_score, reasoning, impact, remediation_summary, policy_id, cwe, confidence}`.
 
 **Deployment:** merged + quantised to **GGUF (Q4_K_M, ~2 GB)** and served locally through
-**Ollama** — no cloud, no API keys (`deploy/ollama/Modelfile`, `backend/llm/grounded_analyzer.py`).
+**Ollama**: no cloud, no API keys (`deploy/ollama/Modelfile`, `backend/llm/grounded_analyzer.py`).
 
 **Training runs & findings**
 
@@ -186,7 +186,7 @@ accuracy from ~50% to **78%**, and cut the risk error nearly in half.
 **FastAPI** (`backend/api/`) exposes: `/health`, `/api/v1/info`, `/docs` (Swagger), and
 `/api/v1/{detect, analyse, remediate, validate}`.
 
-**End-to-end pipeline (LLM path)** — `demo_pipeline.py`:
+**End-to-end pipeline (LLM path)**: `demo_pipeline.py`:
 
 ```
 1. DETECT     parse config vs. state → identify the changed attribute
@@ -195,12 +195,12 @@ accuracy from ~50% to **78%**, and cut the risk error nearly in half.
 4. VALIDATE   real `terraform validate` in a sandbox
 ```
 
-**Classifier path** — `demo_classifier.py`: load the saved model → predict severity +
+**Classifier path**: `demo_classifier.py`: load the saved model → predict severity +
 confidence on any change, instantly.
 
 ---
 
-## 7. Results summary — all approaches (unseen-policy test, n=156)
+## 7. Results summary: all approaches (unseen-policy test, n=156)
 
 | Approach | Method | Macro-F1 | Accuracy |
 |----------|--------|:--------:|:--------:|
@@ -220,7 +220,7 @@ confidence on any change, instantly.
 
 ## 8. Honest limitations
 - Absolute accuracy is modest; the contribution is the grounded, leakage-free methodology
-  and the measured multi-approach comparison — not a state-of-the-art single number.
+  and the measured multi-approach comparison, not a state-of-the-art single number.
 - **Critical** is under-represented in the test set (n=2) and hard to measure reliably.
 - The classifier confuses **Medium vs Low** (semantically close for surface features).
 - The LLM under-calls severity on out-of-distribution formatting; v2's style augmentation
@@ -251,7 +251,7 @@ semantic-drift-detection/
 │   ├── grounding/            # KICS/Checkov/tfsec → unified label-authority KB
 │   ├── datasets/             # grounded dataset builders (v0 fixtures, v1 corpus, v2 augmented)
 │   ├── drift_detection/      # Terraform parser + rule engine (Approach A)
-│   ├── llm/                  # GroundedAnalyzer — fine-tuned model via Ollama (B/C)
+│   ├── llm/                  # GroundedAnalyzer, fine-tuned model via Ollama (B/C)
 │   ├── classifier/           # severity classifier (Approach D)  ← trained model + code
 │   ├── remediation/          # HCL patch generator
 │   ├── validation/           # Terraform sandbox (real `terraform validate`)
@@ -259,8 +259,8 @@ semantic-drift-detection/
 │   ├── api/                  # FastAPI app
 │   └── utils/                # config, logging
 ├── grounded_dataset/         # v0 (655)
-├── grounded_dataset_augmented/  # v1 (2,766) — best classifier + first LLM
-├── grounded_dataset_v2/      # v2 (8,559) — best LLM
+├── grounded_dataset_augmented/  # v1 (2,766), best classifier + first LLM
+├── grounded_dataset_v2/      # v2 (8,559), best LLM
 ├── deploy/ollama/            # Modelfile (GGUF → Ollama)
 ├── notebooks/                # LoRA fine-tuning notebooks (Colab / Kaggle) + CodeBERT script
 ├── demo_pipeline.py          # 4-stage LLM pipeline demo
@@ -278,16 +278,16 @@ semantic-drift-detection/
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# grounding + datasets (optional — rebuild from scanners)
+# grounding + datasets (optional: rebuild from scanners)
 python -m backend.grounding.build_kb
 python -m backend.datasets.grounded_builder
 python -m backend.datasets.corpus_augment --scan ../datasource/kics_scan/results.json
 
-# classifier (seconds, CPU) — trains on v1, evaluates on the unseen-policy test
+# classifier (seconds, CPU): trains on v1, evaluates on the unseen-policy test
 python -m backend.classifier.severity_classifier train
 python demo_classifier.py
 
-# LLM (Google Colab / Kaggle T4) — see notebooks/, then serve via Ollama
+# LLM (Google Colab / Kaggle T4): see notebooks/, then serve via Ollama
 ```
 
 Every reported number is reproducible from the committed code and datasets on the same

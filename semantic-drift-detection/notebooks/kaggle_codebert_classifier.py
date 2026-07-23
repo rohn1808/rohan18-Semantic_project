@@ -1,5 +1,5 @@
 # ============================================================
-# Semantic Drift — Severity CLASSIFIER (CodeBERT) on Kaggle GPU
+# Semantic Drift, Severity CLASSIFIER (CodeBERT) on Kaggle GPU
 # ONE self-contained cell: load data -> fine-tune -> evaluate on the
 # leakage-free (unseen-policy) test set. No unsloth, no GGUF, no Ollama.
 # ============================================================
@@ -13,7 +13,7 @@ L2I = {l: i for i, l in enumerate(LABELS)}
 
 def find(name):
     hits = glob.glob(f"/kaggle/input/**/{name}", recursive=True)
-    assert hits, f"{name} not found under /kaggle/input — attach your dataset via Add Input"
+    assert hits, f"{name} not found under /kaggle/input, attach your dataset via Add Input"
     return hits[0]
 
 def load(name):
@@ -61,7 +61,7 @@ trainer.train()
 
 out = trainer.predict(DS(Xte, yte)); pred = np.argmax(out.predictions, 1)
 print("\n" + "=" * 55)
-print(f"CODEBERT CLASSIFIER — unseen-policy test set (n={len(yte)})")
+print(f"CODEBERT CLASSIFIER, unseen-policy test set (n={len(yte)})")
 print("=" * 55)
 print(f"Accuracy : {accuracy_score(yte, pred):.3f}")
 print(f"Macro-F1 : {f1_score(yte, pred, average='macro', zero_division=0):.3f}\n")
