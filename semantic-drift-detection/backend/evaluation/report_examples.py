@@ -15,7 +15,7 @@ Usage
 -----
     ollama create semantic-drift -f deploy/ollama/Modelfile
     python -m backend.evaluation.report_examples --model semantic-drift \
-        --dataset grounded_dataset_augmented/test.jsonl --n 10 --out backend/evaluation/results/report_examples
+        --dataset data/grounded_dataset_augmented/test.jsonl --n 10 --out backend/evaluation/results/report_examples
 """
 
 from __future__ import annotations
@@ -287,7 +287,7 @@ def build_report(
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Generate report-ready worked examples from the fine-tuned model")
     parser.add_argument("--model", default="semantic-drift", help="Ollama model name")
-    parser.add_argument("--dataset", default="grounded_dataset_augmented/test.jsonl",
+    parser.add_argument("--dataset", default="data/grounded_dataset_augmented/test.jsonl",
                         help="Canonical test.jsonl (NOT the .chat.jsonl variant)")
     parser.add_argument("--n", type=int, default=10, help="Number of curated examples")
     parser.add_argument("--host", default="http://localhost:11434")

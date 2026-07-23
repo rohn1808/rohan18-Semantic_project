@@ -24,7 +24,7 @@ from backend.utils.logger import get_logger
 logger = get_logger(__name__)
 router = APIRouter(prefix="/api/v1/evaluate", tags=["evaluate"])
 
-DATASET_PATH = Path("synthetic_dataset/test.jsonl")
+DATASET_PATH = Path("data/synthetic_dataset/test.jsonl")
 
 
 # ── Request / Response models ─────────────────────────────────────────────────
@@ -57,7 +57,7 @@ class MetricsResponse(BaseModel):
 
 
 class BenchmarkRequest(BaseModel):
-    dataset_path: str = "synthetic_dataset/test.jsonl"
+    dataset_path: str = "data/synthetic_dataset/test.jsonl"
     limit: int | None = Field(None, ge=1, le=5000)
     run_zero_shot: bool = False
     run_fine_tuned: bool = False

@@ -40,7 +40,7 @@ async def benchmark_model(model_name: str, test_cases: list[dict], n_concurrent:
 
 async def main():
     parser = argparse.ArgumentParser(description="Compare raw vs fine-tuned model")
-    parser.add_argument("--dataset", default="grounded_dataset_augmented/test.jsonl")
+    parser.add_argument("--dataset", default="data/grounded_dataset_augmented/test.jsonl")
     parser.add_argument("--n-test", type=int, default=15)
     parser.add_argument("--n-concurrent", type=int, default=3)
     args = parser.parse_args()

@@ -8,7 +8,7 @@ Usage:
     python -m backend.evaluation.parallel_benchmark \
         --model semantic-drift \                  # fine-tuned
         --baseline qwen2.5-coder:3b \              # raw baseline
-        --dataset grounded_dataset_augmented/test.jsonl \
+        --dataset data/grounded_dataset_augmented/test.jsonl \
         --n-concurrent 5 \
         --judge-model semantic-drift
 """
@@ -135,7 +135,7 @@ async def main():
     parser = argparse.ArgumentParser(description="Parallel benchmark: raw vs fine-tuned model")
     parser.add_argument("--model", default="semantic-drift", help="Fine-tuned model name in Ollama")
     parser.add_argument("--baseline", default="qwen2.5-coder:3b", help="Raw baseline model in Ollama")
-    parser.add_argument("--dataset", default="grounded_dataset_augmented/test.jsonl")
+    parser.add_argument("--dataset", default="data/grounded_dataset_augmented/test.jsonl")
     parser.add_argument("--n-test", type=int, default=20, help="Number of test cases")
     parser.add_argument("--n-concurrent", type=int, default=5, help="Concurrent requests")
     parser.add_argument("--api-base", default="http://localhost:8000")

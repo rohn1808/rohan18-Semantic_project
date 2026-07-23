@@ -1,6 +1,6 @@
 # Qualitative Evaluation — Fine-tuned Qwen2.5-Coder-3B (Approach C)
 
-**Model:** `semantic-drift`  ·  **Test set:** `grounded_dataset_augmented/test.jsonl` (policy-disjoint — the governing policies were never seen in training)  ·  **Examples shown:** 10
+**Model:** `semantic-drift`  ·  **Test set:** `data/grounded_dataset_augmented/test.jsonl` (policy-disjoint — the governing policies were never seen in training)  ·  **Examples shown:** 10
 
 **Severity accuracy (these examples):** 4/10 (40%)  ·  **Risk-score MAE:** 1.68 (0–10 scale)
 

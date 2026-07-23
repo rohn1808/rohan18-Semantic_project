@@ -6,7 +6,7 @@ computes FP reduction, and saves a BenchmarkReport to disk as JSON + CSV.
 
 Usage
 -----
-    python -m backend.evaluation.benchmark --dataset synthetic_dataset/test.jsonl
+    python -m backend.evaluation.benchmark --dataset data/synthetic_dataset/test.jsonl
     # or via Makefile:
     make benchmark
 """
@@ -43,7 +43,7 @@ class BenchmarkRunner:
     Parameters
     ----------
     dataset_path : str | Path
-        Path to the test JSONL file (e.g. synthetic_dataset/test.jsonl).
+        Path to the test JSONL file (e.g. data/synthetic_dataset/test.jsonl).
     rule_engine : RuleEngine | None
         Shared rule engine instance.
     zero_shot_engine : LLMReasoningEngine | None
@@ -56,7 +56,7 @@ class BenchmarkRunner:
 
     def __init__(
         self,
-        dataset_path: str | Path = "synthetic_dataset/test.jsonl",
+        dataset_path: str | Path = "data/synthetic_dataset/test.jsonl",
         rule_engine: RuleEngine | None = None,
         zero_shot_engine: LLMReasoningEngine | None = None,
         fine_tuned_engine: LLMReasoningEngine | None = None,
@@ -213,7 +213,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--dataset",
-        default="synthetic_dataset/test.jsonl",
+        default="data/synthetic_dataset/test.jsonl",
         help="Path to test JSONL dataset",
     )
     parser.add_argument(

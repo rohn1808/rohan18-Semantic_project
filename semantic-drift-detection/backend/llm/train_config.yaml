@@ -31,9 +31,9 @@ lora:
     - down_proj
 
 dataset:
-  train_path: "./synthetic_dataset/train.jsonl"
-  eval_path:  "./synthetic_dataset/eval.jsonl"
-  test_path:  "./synthetic_dataset/test.jsonl"
+  train_path: "./data/synthetic_dataset/train.jsonl"
+  eval_path:  "./data/synthetic_dataset/eval.jsonl"
+  test_path:  "./data/synthetic_dataset/test.jsonl"
   max_seq_length: 2048
   packing: false              # disable packing for variable-length drift scenarios
 

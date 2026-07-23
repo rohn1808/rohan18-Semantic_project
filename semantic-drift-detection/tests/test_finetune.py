@@ -74,9 +74,9 @@ MINIMAL_CONFIG = {
         "bnb_4bit_compute_dtype": "bfloat16",
     },
     "dataset": {
-        "train_path": "synthetic_dataset/train.jsonl",
-        "eval_path": "synthetic_dataset/eval.jsonl",
-        "test_path": "synthetic_dataset/test.jsonl",
+        "train_path": "data/synthetic_dataset/train.jsonl",
+        "eval_path": "data/synthetic_dataset/eval.jsonl",
+        "test_path": "data/synthetic_dataset/test.jsonl",
         "max_seq_length": 2048,
         "packing": False,
     },

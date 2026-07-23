@@ -30,7 +30,7 @@ from transformers import (
 LABELS = ["Critical", "High", "Medium", "Low"]
 L2I = {l: i for i, l in enumerate(LABELS)}
 _ROOT = Path(__file__).resolve().parents[2]
-_DATA = _ROOT / "grounded_dataset_v2"
+_DATA = _ROOT / "data/grounded_dataset_v2"
 _OUT = Path(__file__).resolve().parent / "artifacts" / "codebert"
 MODEL_NAME = "microsoft/codebert-base"
 

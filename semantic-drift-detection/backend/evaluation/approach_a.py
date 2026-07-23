@@ -14,7 +14,7 @@ number is the honest story of the rule-based baseline.
 
 Usage
 -----
-    python -m backend.evaluation.approach_a --dataset grounded_dataset_augmented/test.jsonl
+    python -m backend.evaluation.approach_a --dataset data/grounded_dataset_augmented/test.jsonl
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ def evaluate(dataset_path: str | Path, engine: RuleEngine | None = None) -> tupl
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Approach A (rule-based) evaluation on the grounded test set")
-    parser.add_argument("--dataset", default="grounded_dataset_augmented/test.jsonl")
+    parser.add_argument("--dataset", default="data/grounded_dataset_augmented/test.jsonl")
     parser.add_argument("--compare", default="backend/evaluation/results/local_bc_compare.json",
                         help="Existing B/C results file to merge the A row into")
     args = parser.parse_args(argv)

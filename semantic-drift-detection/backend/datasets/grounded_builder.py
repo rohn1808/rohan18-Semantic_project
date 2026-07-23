@@ -7,7 +7,7 @@ Fixes the three flaws of the old synthetic generator:
   * split is BY POLICY → no scenario (or config text) leaks across train/test
   * both drift directions are taught (introduce = severe, remediate/benign = safe)
 
-Outputs (to grounded_dataset/):
+Outputs (to data/grounded_dataset/):
   {train,eval,test}.jsonl        — canonical GroundedDriftExample records
   {train,eval,test}.chat.jsonl   — chat/messages format for MLX / Unsloth fine-tuning
   dataset_stats.json             — distributions + leakage check
@@ -327,7 +327,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Build the grounded, leakage-free drift dataset")
     parser.add_argument("--kb", default=str(_REPO_ROOT / "semantic-drift-detection/backend/grounding/kb/grounding_kb.json"))
     parser.add_argument("--repo-root", default=str(_REPO_ROOT))
-    parser.add_argument("--out", default=str(_REPO_ROOT / "semantic-drift-detection/grounded_dataset"))
+    parser.add_argument("--out", default=str(_REPO_ROOT / "semantic-drift-detection/data/grounded_dataset"))
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-low-fraction", type=float, default=0.55)
     args = parser.parse_args(argv)

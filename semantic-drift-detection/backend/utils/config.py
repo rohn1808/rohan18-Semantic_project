@@ -39,9 +39,9 @@ class Settings(BaseSettings):
     sandbox_cpu_limit: float = 0.5
 
     # Training
-    train_dataset_path: str = "./synthetic_dataset/train.jsonl"
-    eval_dataset_path: str = "./synthetic_dataset/eval.jsonl"
-    test_dataset_path: str = "./synthetic_dataset/test.jsonl"
+    train_dataset_path: str = "./data/synthetic_dataset/train.jsonl"
+    eval_dataset_path: str = "./data/synthetic_dataset/eval.jsonl"
+    test_dataset_path: str = "./data/synthetic_dataset/test.jsonl"
     model_output_dir: str = "./models/lora_adapter"
     train_batch_size: int = 4
     train_epochs: int = 3

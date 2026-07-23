@@ -10,7 +10,7 @@ from the policy, and tag origin="corpus_scan".
 Merge respects the existing leakage-free split: augmented examples for a policy
 land in the SAME split that policy already has (new policies are stratified in).
 
-Outputs `grounded_dataset_augmented/` (base + real-world) so you can ablate
+Outputs `data/grounded_dataset_augmented/` (base + real-world) so you can ablate
 fixtures-only vs fixtures+real-world.
 
 Usage
@@ -179,9 +179,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Augment the grounded dataset with real KICS findings")
     parser.add_argument("--scan", required=True, help="Path to KICS corpus findings JSON")
     parser.add_argument("--kb", default=str(_REPO_ROOT / "semantic-drift-detection/backend/grounding/kb/grounding_kb.json"))
-    parser.add_argument("--base", default=str(_REPO_ROOT / "semantic-drift-detection/grounded_dataset"))
+    parser.add_argument("--base", default=str(_REPO_ROOT / "semantic-drift-detection/data/grounded_dataset"))
     parser.add_argument("--repo-root", default=str(_REPO_ROOT))
-    parser.add_argument("--out", default=str(_REPO_ROOT / "semantic-drift-detection/grounded_dataset_augmented"))
+    parser.add_argument("--out", default=str(_REPO_ROOT / "semantic-drift-detection/data/grounded_dataset_augmented"))
     args = parser.parse_args(argv)
 
     base, pol_split = load_base_split(Path(args.base))

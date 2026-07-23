@@ -34,7 +34,7 @@ model judges *how severe* the change is.
 | Model metrics | `backend/classifier/artifacts/metrics.json` | exact scores + confusion matrix |
 | Model code | `backend/classifier/severity_classifier.py` | train / predict / save |
 | Live demo | `demo_classifier.py` | runs the model on sample changes |
-| Training data (v2) | `grounded_dataset_v2/` | 8,559 train · 206 eval · 156 test |
+| Training data (v2) | `data/grounded_dataset_v2/` | 8,559 train · 206 eval · 156 test |
 | Comparison chart | `backend/evaluation/results/figures/approach_comparison_ABCD.png` | |
 
 The fine-tuned **LLM** (GGUF) is published on
@@ -158,7 +158,8 @@ semantic-drift-detection/
 │   │   ├── severity_classifier.py
 │   │   └── artifacts/severity_clf.joblib   ← trained model
 │   └── evaluation/           # A/B/C/D benchmark + figures
-├── grounded_dataset_v2/      # 8,559 leakage-free labelled examples
+├── data/
+│   └── grounded_dataset_v2/      # 8,559 leakage-free labelled examples
 ├── demo_classifier.py        # ← live demonstration
 └── MODEL_DEMONSTRATION.md     # this file
 ```

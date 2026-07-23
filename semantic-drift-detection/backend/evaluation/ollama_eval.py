@@ -9,7 +9,7 @@ Usage
 -----
     ollama create semantic-drift -f deploy/ollama/Modelfile
     python -m backend.evaluation.ollama_eval --model semantic-drift \
-        --dataset grounded_dataset/test.chat.jsonl
+        --dataset data/grounded_dataset/test.chat.jsonl
 """
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ def _safe_float(v, default: float) -> float:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Evaluate a local Ollama model on the grounded test set")
     parser.add_argument("--model", default="semantic-drift", help="Ollama model name")
-    parser.add_argument("--dataset", default="grounded_dataset/test.chat.jsonl")
+    parser.add_argument("--dataset", default="data/grounded_dataset/test.chat.jsonl")
     parser.add_argument("--host", default="http://localhost:11434")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--out", default=None, help="Optional path to save metrics as JSON")

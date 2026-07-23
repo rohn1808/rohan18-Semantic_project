@@ -10,7 +10,7 @@ The fine-tuned model judges its own outputs + raw model outputs on:
 Usage:
     python -m backend.evaluation.llm_judge \
         --results backend/evaluation/results/parallel_benchmark.jsonl \
-        --gold grounded_dataset_augmented/test.jsonl \
+        --gold data/grounded_dataset_augmented/test.jsonl \
         --judge-model semantic-drift
 """
 
@@ -72,7 +72,7 @@ def score_prediction(prediction: dict, gold_record: dict) -> dict:
 async def main():
     parser = argparse.ArgumentParser(description="LLM Judge: score model predictions")
     parser.add_argument("--results", default="backend/evaluation/results/parallel_benchmark.jsonl")
-    parser.add_argument("--gold", default="grounded_dataset_augmented/test.jsonl")
+    parser.add_argument("--gold", default="data/grounded_dataset_augmented/test.jsonl")
     parser.add_argument("--judge-model", default="semantic-drift", help="Model to use (for display)")
     parser.add_argument("--output", default="backend/evaluation/results/judge_scores.jsonl")
     args = parser.parse_args()

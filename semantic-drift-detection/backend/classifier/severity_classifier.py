@@ -35,7 +35,7 @@ logger = get_logger(__name__)
 
 LABELS = ["Critical", "High", "Medium", "Low"]
 _ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_DATA = _ROOT / "grounded_dataset_v2"
+_DEFAULT_DATA = _ROOT / "data/grounded_dataset_v2"
 _DEFAULT_MODEL = Path(__file__).resolve().parent / "artifacts" / "severity_clf.joblib"
 
 

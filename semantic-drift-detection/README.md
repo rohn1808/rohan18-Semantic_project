@@ -81,9 +81,9 @@ also mined from a **252-repository AWS Terraform corpus** (35,657 scanner findin
 
 | Version | Dir | Train | Eval | Test | Added |
 |---------|-----|------:|-----:|-----:|-------|
-| v0 | `grounded_dataset/` | 655 | 73 | 73 | KICS fixtures |
-| v1 | `grounded_dataset_augmented/` | 2,766 | 206 | 156 | + real corpus violations |
-| v2 | `grounded_dataset_v2/` | 8,559 | 206 | 156 | + style augmentation, Critical ×4 |
+| v0 | `data/grounded_dataset/` | 655 | 73 | 73 | KICS fixtures |
+| v1 | `data/grounded_dataset_augmented/` | 2,766 | 206 | 156 | + real corpus violations |
+| v2 | `data/grounded_dataset_v2/` | 8,559 | 206 | 156 | + style augmentation, Critical ×4 |
 
 **Split by policy family**: each policy lands in exactly one split. Verified **zero shared
 policies and zero shared config text** between train and test, so scores reflect genuine
@@ -148,7 +148,7 @@ semantic-drift-detection/
 │   ├── validation/     # terraform validate sandbox
 │   ├── evaluation/     # A/B/C/D benchmark + figures
 │   └── api/            # FastAPI app
-├── grounded_dataset*/  # datasets v0 / v1 / v2
+├── data/              # datasets v0 / v1 / v2 + synthetic
 ├── deploy/ollama/      # Modelfile (GGUF → Ollama)
 ├── notebooks/          # LoRA fine-tuning notebooks
 ├── demo_classifier.py  # live classifier demo

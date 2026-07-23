@@ -40,13 +40,13 @@ typecheck:
 
 # ── ML Pipeline ──────────────────────────────────────────────────────────────
 generate-dataset:
-	python -m backend.datasets.generator --count 1200 --output synthetic_dataset/
+	python -m backend.datasets.generator --count 1200 --output data/synthetic_dataset/
 
 train:
 	python -m backend.llm.finetune --config backend/llm/train_config.yaml
 
 benchmark:
-	python -m backend.evaluation.benchmark --dataset synthetic_dataset/test.jsonl
+	python -m backend.evaluation.benchmark --dataset data/synthetic_dataset/test.jsonl
 
 # ── Dev Server ────────────────────────────────────────────────────────────────
 dev-backend:

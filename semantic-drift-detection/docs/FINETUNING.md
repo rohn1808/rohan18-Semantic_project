@@ -4,11 +4,11 @@ End-to-end workflow to produce the fine-tuned drift-analysis model. Training run
 cloud GPU (the 3B model does not fit an 8 GB M1); inference runs locally via Ollama.
 
 ```
-grounded_dataset_augmented/*.chat.jsonl  →  Colab/Unsloth LoRA  →  GGUF (Q4_K_M)  →  Ollama  →  local eval
+data/grounded_dataset_augmented/*.chat.jsonl  →  Colab/Unsloth LoRA  →  GGUF (Q4_K_M)  →  Ollama  →  local eval
 ```
 
 ## Prerequisites
-- The dataset built by the dataset builders (train on `grounded_dataset_augmented/`; `grounded_dataset_v2/` is the style-augmented upgrade).
+- The dataset built by the dataset builders (train on `data/grounded_dataset_augmented/`; `data/grounded_dataset_v2/` is the style-augmented upgrade).
 - A Google account (free Colab T4 GPU) for training.
 - [Ollama](https://ollama.com) installed locally for inference.
 
@@ -16,7 +16,7 @@ grounded_dataset_augmented/*.chat.jsonl  →  Colab/Unsloth LoRA  →  GGUF (Q4_
 1. Open `notebooks/02_qwen_coder_finetune_colab.ipynb` in Colab.
 2. `Runtime ▸ Change runtime type ▸ T4 GPU`.
 3. Run all cells. When prompted, upload:
-   `grounded_dataset_augmented/train.chat.jsonl`, `eval.chat.jsonl`, `test.chat.jsonl`.
+   `data/grounded_dataset_augmented/train.chat.jsonl`, `eval.chat.jsonl`, `test.chat.jsonl`.
 4. The notebook trains the LoRA adapter, prints **test-set macro-F1 + risk MAE** (Approach C
    result, measured on *unseen* policies), and exports a GGUF.
 5. Download `semantic-drift-q4.gguf`.
@@ -36,7 +36,7 @@ ollama run semantic-drift        # quick manual smoke test
 ```bash
 cd semantic-drift-detection
 python -m backend.evaluation.ollama_eval --model semantic-drift \
-    --dataset grounded_dataset_augmented/test.chat.jsonl
+    --dataset data/grounded_dataset_augmented/test.chat.jsonl
 ```
 Reports macro-F1, accuracy, per-class F1, and 0–10 risk MAE using the same metrics module as
 the A/B/C benchmark — so Approach C is directly comparable to the rule-based and zero-shot runs.

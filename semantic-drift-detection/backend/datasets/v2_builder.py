@@ -17,7 +17,7 @@ v1-vs-v2 comparison stays honest):
 
 Usage
 -----
-    python -m backend.datasets.v2_builder            # grounded_dataset_augmented → grounded_dataset_v2
+    python -m backend.datasets.v2_builder            # data/grounded_dataset_augmented → data/grounded_dataset_v2
 """
 
 from __future__ import annotations
@@ -255,8 +255,8 @@ def build_v2(base_dir: Path, out_dir: Path, seed: int = 42) -> dict:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Build the v2 (style-diverse, Critical-upweighted) training set")
-    parser.add_argument("--base", default=str(_REPO_ROOT / "semantic-drift-detection/grounded_dataset_augmented"))
-    parser.add_argument("--out", default=str(_REPO_ROOT / "semantic-drift-detection/grounded_dataset_v2"))
+    parser.add_argument("--base", default=str(_REPO_ROOT / "semantic-drift-detection/data/grounded_dataset_augmented"))
+    parser.add_argument("--out", default=str(_REPO_ROOT / "semantic-drift-detection/data/grounded_dataset_v2"))
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
 

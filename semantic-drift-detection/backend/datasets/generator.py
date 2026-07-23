@@ -8,7 +8,7 @@ Output: JSONL files split into train (80%) / eval (10%) / test (10%).
 
 Usage
 -----
-python -m backend.datasets.generator --count 1200 --output synthetic_dataset/
+python -m backend.datasets.generator --count 1200 --output data/synthetic_dataset/
 """
 
 from __future__ import annotations
@@ -214,7 +214,7 @@ def main(argv: list[str] | None = None) -> None:
         "--count", type=int, default=1200, help="Total number of scenarios (default: 1200)"
     )
     parser.add_argument(
-        "--output", type=str, default="synthetic_dataset/", help="Output directory"
+        "--output", type=str, default="data/synthetic_dataset/", help="Output directory"
     )
     parser.add_argument(
         "--seed", type=int, default=_DEFAULT_SEED, help="Random seed"

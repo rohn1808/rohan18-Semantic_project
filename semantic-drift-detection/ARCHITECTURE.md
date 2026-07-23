@@ -101,9 +101,9 @@ Three drift directions are taught:
 
 | Version | Directory | Train | Eval | Test | What was added |
 |---------|-----------|------:|-----:|-----:|----------------|
-| **v0** | `grounded_dataset/` | 655 | 73 | 73 | KICS fixture pairs only |
-| **v1** | `grounded_dataset_augmented/` | 2,766 | 206 | 156 | + real violations mined from the 252-repo corpus scan |
-| **v2** | `grounded_dataset_v2/` | 8,559 | 206 | 156 | + style augmentation (resource renaming, attribute shuffling, comment variation) + Critical class up-weighted ×4 |
+| **v0** | `data/grounded_dataset/` | 655 | 73 | 73 | KICS fixture pairs only |
+| **v1** | `data/grounded_dataset_augmented/` | 2,766 | 206 | 156 | + real violations mined from the 252-repo corpus scan |
+| **v2** | `data/grounded_dataset_v2/` | 8,559 | 206 | 156 | + style augmentation (resource renaming, attribute shuffling, comment variation) + Critical class up-weighted ×4 |
 
 *(v1 and v2 share the identical 156-case test set, so their scores are directly
 comparable. v0 has its own smaller 73-case test.)*
@@ -260,9 +260,10 @@ semantic-drift-detection/
 │   ├── evaluation/           # A/B/C/D benchmark, metrics, figures
 │   ├── api/                  # FastAPI app
 │   └── utils/                # config, logging
-├── grounded_dataset/         # v0 (655)
-├── grounded_dataset_augmented/  # v1 (2,766), best classifier + first LLM
-├── grounded_dataset_v2/      # v2 (8,559), best LLM
+├── data/
+│   ├── grounded_dataset/             # v0 (655)
+│   ├── grounded_dataset_augmented/   # v1 (2,766)
+│   └── grounded_dataset_v2/          # v2 (8,559), best LLM
 ├── deploy/ollama/            # Modelfile (GGUF → Ollama)
 ├── notebooks/                # LoRA fine-tuning notebooks (Colab / Kaggle) + CodeBERT script
 ├── demo_pipeline.py          # 4-stage LLM pipeline demo
